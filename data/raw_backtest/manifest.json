@@ -1,0 +1,53 @@
+{
+ "extracted_at_utc": "2026-11-17T03:50:17+00:00",
+ "api_base": "https://banks.data.fdic.gov/api",
+ "latest_report_date": "20260630",
+ "extract_start": "20170331",
+ "top_n": 20,
+ "record_count": 1011,
+ "field_count": 117,
+ "fields_added": [
+  {
+   "added_at_utc": "2026-12-04T03:59:12+00:00",
+   "fields": [
+    "SCAA",
+    "SCHF",
+    "SCRDEBT",
+    "SCMTGBK",
+    "SCNM3LES",
+    "SCNM3T12",
+    "SCNM1T3",
+    "SCNM3T5",
+    "SCNM5T15",
+    "SCNMOV15",
+    "SCPT3LES",
+    "SCPT3T12",
+    "SCPT1T3",
+    "SCPT3T5",
+    "SCPT5T15",
+    "SCPTOV15",
+    "SCO3YLES",
+    "SCOOV3Y"
+   ]
+  },
+  {
+   "added_at_utc": "2026-12-04T04:01:37+00:00",
+   "fields": [
+    "LNRENROW",
+    "LNRENROT"
+   ]
+  }
+ ],
+ "backtest_extracted_at_utc": "2026-12-04T04:59:36+00:00",
+ "backtest_banks": {
+  "24735": "SIVB",
+  "57053": "SBNY",
+  "59017": "FRC",
+  "27332": "FRBK",
+  "57512": "WAL",
+  "24045": "PACW",
+  "2270": "ZION",
+  "983": "CMA"
+ },
+ "backtest_record_count": 251
+}

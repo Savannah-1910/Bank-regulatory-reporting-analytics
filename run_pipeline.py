@@ -1,21 +1,16 @@
 """
 Run the full pipeline end to end.
 
-    python run_pipeline.py                 # extract from FDIC API + everything else
-    python run_pipeline.py --skip-extract  # reuse data/raw/*.json (no network)
+    python run_pipeline.py                            # extract from FDIC API + everything else
+    python run_pipeline.py --skip-extract             # reuse data/raw/*.json (no network)
+    python run_pipeline.py --backtest                 # failed / survivor banks (see src/backtest.py)
+    python run_pipeline.py --backtest --skip-extract  # reuse data/raw_backtest/*.json
 """
 import argparse
+import os
 import sys
 import time
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
-
-import export              # noqa: E402
-import extract             # noqa: E402
-import load                # noqa: E402
-import run_sql             # noqa: E402
-import variance_commentary  # noqa: E402
 
 
 def step(title: str, fn, *args) -> None:
@@ -27,8 +22,32 @@ def step(title: str, fn, *args) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--skip-extract", action="store_true", help="reuse raw JSON already in data/raw")
+    parser.add_argument("--skip-extract", action="store_true", help="reuse raw JSON already on disk")
+    parser.add_argument("--backtest", action="store_true",
+                        help="score the backtest banks in a separate database and output folder")
     args = parser.parse_args()
+
+    # config reads the scope when it is first imported, so set it before any import
+    os.environ["PIPELINE_SCOPE"] = "backtest" if args.backtest else "main"
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+    import load                  # noqa: E402
+    import run_sql               # noqa: E402
+
+    if args.backtest:
+        import backtest          # noqa: E402
+        if not args.skip_extract:
+            step("1. Extract  (backtest banks from FDIC API + top-20 snapshot -> data/raw_backtest)",
+                 backtest.extract)
+        step("2. Load     (raw JSON -> data/backtest.duckdb)", load.main)
+        step("3. Staging + reconciliation checks + metrics  (sql/01-03)", run_sql.run_scripts, ["01", "02", "03"])
+        step("4. Stress test + CAMELS-style scorecard  (sql/06-07, unchanged)", run_sql.run_scripts, ["06", "07"])
+        step("5. Backtest evaluation  (sql/08)", run_sql.run_scripts, ["08"])
+        step("6. Export  (output/backtest)", backtest.export)
+        return
+
+    import export                # noqa: E402
+    import extract               # noqa: E402
+    import variance_commentary   # noqa: E402
 
     if not args.skip_extract:
         step("1. Extract  (FDIC BankFind API -> data/raw)", extract.main)

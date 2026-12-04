@@ -12,8 +12,8 @@ import duckdb
 import pandas as pd
 import yaml
 
-from config import (AOCI_IN_CET1, BANK_LABELS, DB_PATH, DOCS_DIR, FIELDS,
-                    FOCUS_CERT, RAW_DIR)
+from config import (AOCI_IN_CET1, BACKTEST_BANKS, BANK_LABELS, DB_PATH,
+                    DOCS_DIR, FIELDS, FOCUS_CERT, RAW_DIR, SCOPE)
 
 
 def load_financials(con: duckdb.DuckDBPyConnection) -> int:
@@ -35,8 +35,17 @@ def load_banks(con: duckdb.DuckDBPyConnection) -> int:
     inst = pd.DataFrame(json.loads((RAW_DIR / "institutions.json").read_text()))
     inst["CERT"] = inst["CERT"].astype(int)
     banks = universe.merge(inst, on="CERT", how="left")
-    banks["short_name"] = banks["CERT"].map(lambda c: BANK_LABELS.get(c, (None, None))[0])
+    banks["short_name"] = banks["CERT"].map(
+        lambda c: BANK_LABELS.get(c, BACKTEST_BANKS.get(c, (None, None)))[0])
+    banks["backtest_role"] = banks["CERT"].map(lambda c: BACKTEST_BANKS.get(c, (None, None))[1])
     banks["peer_group"] = banks["CERT"].map(lambda c: BANK_LABELS.get(c, (None, "Other"))[1])
+    banks.loc[banks["backtest_role"].notna(), "peer_group"] = "Backtest - " + banks["backtest_role"]
+    # Failure date: FDIC end date where the closing event is a failure (change code 211)
+    for col in ("ENDEFYMD", "CHANGEC1"):
+        if col not in banks:
+            banks[col] = None
+    failed = pd.to_numeric(banks["CHANGEC1"], errors="coerce") == 211
+    banks["failure_date"] = pd.to_datetime(banks["ENDEFYMD"].where(failed), format="%m/%d/%Y")
     banks["short_name"] = banks["short_name"].fillna(banks["NAMEFULL"].str.split().str[0])
     banks["is_focus_bank"] = banks["CERT"] == FOCUS_CERT
     banks["aoci_in_cet1"] = banks["CERT"].isin(AOCI_IN_CET1)
@@ -46,12 +55,15 @@ def load_banks(con: duckdb.DuckDBPyConnection) -> int:
         "BKCLASS": "charter_class", "REGAGNT": "primary_regulator",
     })[["cert", "bank_name", "short_name", "peer_group", "asset_rank", "hq_city",
         "hq_state", "holding_company", "charter_class", "primary_regulator", "is_focus_bank",
-        "aoci_in_cet1"]]
+        "aoci_in_cet1", "backtest_role", "failure_date"]]
     # Register under a different name: "SELECT * FROM ref_bank" would resolve to the
     # existing ref_bank table before the DataFrame, and the table would never refresh.
     con.register("ref_bank_df", ref_bank)
     con.execute("CREATE OR REPLACE TABLE ref_bank AS SELECT * FROM ref_bank_df")
     con.unregister("ref_bank_df")
+    # Fixed types: in the main run these columns are all NULL and would be inferred loosely
+    con.execute("ALTER TABLE ref_bank ALTER backtest_role TYPE VARCHAR")
+    con.execute("ALTER TABLE ref_bank ALTER failure_date TYPE DATE")
     return len(ref_bank)
 
 
@@ -109,6 +121,8 @@ def build_data_dictionary(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
     dd = pd.DataFrame(rows)
     con.execute("CREATE OR REPLACE TABLE ref_field AS SELECT * FROM dd")
 
+    if SCOPE != "main":        # the data dictionary documents the main run only
+        return dd
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     dd.to_csv(DOCS_DIR / "data_dictionary.csv", index=False)
 

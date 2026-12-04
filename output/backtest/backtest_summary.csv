@@ -1,0 +1,9 @@
+short_name,bank_name,backtest_role,failure_date,eval_quarter,eval_months_to_failure,total_assets_bn,composite_rating,composite_score,composite_peer_percentile,c_rating,a_rating,e_rating,l_rating,s_rating,cet1_pct,unrealized_loss_pct_cet1,economic_cet1_pct,econ_cet1_after_200bp,uninsured_deposit_pct,flags_at_eval,first_red_flag_quarter,red_flag_lead_months,first_svb_pattern_quarter,red_flag_quarters,quarters_observed,worst_composite_rating,worst_s_rating
+SIVB,SILICON VALLEY BANK,failed,2023-03-10,2022Q4,3,209.0,2,2.05,59.3,1,1,2,2,5,15.3,104.0,2.7,-4.0,94.0,"EW3,EW5",2022Q1,12,2022Q1,4,4,2,5
+SBNY,SIGNATURE BANK,failed,2023-03-12,2022Q4,3,110.4,2,2.37,18.5,3,1,2,3,4,10.4,34.0,7.6,6.1,89.0,"EW3,EW4,EW5",2022Q2,9,2022Q2,3,4,2,4
+FRC,FIRST REPUBLIC BANK,failed,2023-05-01,2023Q1,2,232.9,3,2.65,4.0,3,1,3,4,4,9.3,31.0,7.1,4.6,48.0,"EW3,EW4",2022Q1,14,2022Q1,5,5,3,5
+FRBK,REPUBLIC BANK,failed,2024-04-26,2023Q4,4,5.9,4,3.44,0.0,5,2,5,2,5,8.8,147.0,-1.4,-6.4,51.0,"EW1,EW3",2022Q1,25,2022Q1,8,8,4,5
+CMA,COMERICA BANK,survived,,2022Q4,,85.5,2,2.23,37.0,2,1,1,3,4,9.9,39.0,6.9,5.3,60.0,"EW3,EW5",2022Q2,,2022Q2,7,8,3,5
+PACW,BANC OF CALIFORNIA,survived,,2022Q4,,41.2,2,2.36,22.2,3,1,2,3,4,10.3,28.0,8.0,6.3,50.0,EW3,2022Q1,,2022Q1,8,8,3,4
+WAL,WESTERN ALLIANCE BANK,survived,,2022Q4,,67.7,3,2.61,7.4,3,3,1,4,3,10.5,18.0,9.0,8.1,54.0,EW3,2022Q2,,,4,8,3,3
+ZION,"ZIONS BANCORPORATION, N.A.",survived,,2022Q4,,89.5,2,2.21,44.4,3,1,2,2,4,9.7,23.0,7.9,5.7,50.0,EW3,2022Q1,,,7,8,2,5
