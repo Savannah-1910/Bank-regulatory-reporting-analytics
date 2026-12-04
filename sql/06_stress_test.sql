@@ -142,6 +142,8 @@ LEFT JOIN dur d USING (cert, report_date);
 -- 2. Duration calibration (2022 back-test)
 --    implied duration = loss actually taken (% of debt securities) / rate change
 --    ratio            = implied / modeled; the median over clean banks scales the model
+--    Only the core universe calibrates: in the backtest run, the failed banks' own
+--    2022 losses must not shape the model that is then used to judge them.
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE TABLE fct_duration_calibration AS
 SELECT
@@ -154,9 +156,11 @@ SELECT
                                                                         AS implied_duration,
     (b.htm_amortized_cost - a.htm_amortized_cost) / nullif(a.debt_securities, 0) AS htm_growth_share,
     (b.htm_amortized_cost - a.htm_amortized_cost) / nullif(a.debt_securities, 0)
-        <= p.calib_max_htm_growth                                       AS used_in_calibration
+        <= p.calib_max_htm_growth
+        AND bk.backtest_role IS NULL                                    AS used_in_calibration
 FROM fct_securities_position_raw a
 JOIN fct_securities_position_raw b ON b.cert = a.cert
+JOIN ref_bank bk ON bk.cert = a.cert
 CROSS JOIN ref_stress_parameter p
 WHERE a.report_date = p.calib_start AND b.report_date = p.calib_end;
 

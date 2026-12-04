@@ -5,18 +5,37 @@ All dollar amounts in the FDIC BankFind API are reported in THOUSANDS of USD.
 We keep raw values in thousands in the staging layer and convert to $ millions
 only in presentation tables (metrics / Tableau extracts).
 """
+import os
 from pathlib import Path
+
+# ---------------------------------------------------------------------------
+# Scope: which run this is. Set by `run_pipeline.py --backtest` through the
+# PIPELINE_SCOPE environment variable before any module imports config.
+#   main      top-20 universe: data/raw -> data/bank_reporting.duckdb -> output/
+#   backtest  top-20 + BACKTEST_BANKS: data/raw_backtest -> data/backtest.duckdb
+#             -> output/backtest/. Same SQL; the main outputs are not touched.
+# ---------------------------------------------------------------------------
+SCOPE = os.environ.get("PIPELINE_SCOPE", "main")
+if SCOPE not in ("main", "backtest"):
+    raise ValueError(f"PIPELINE_SCOPE must be 'main' or 'backtest', not {SCOPE!r}")
 
 # ---------------------------------------------------------------------------
 # Paths
 # ---------------------------------------------------------------------------
 ROOT = Path(__file__).resolve().parents[1]
-RAW_DIR = ROOT / "data" / "raw"
-DB_PATH = ROOT / "data" / "bank_reporting.duckdb"
+MAIN_RAW_DIR = ROOT / "data" / "raw"
 SQL_DIR = ROOT / "sql"
-OUTPUT_DIR = ROOT / "output"
-TABLEAU_DIR = OUTPUT_DIR / "tableau"
 DOCS_DIR = ROOT / "docs"
+if SCOPE == "main":
+    RAW_DIR = MAIN_RAW_DIR
+    DB_PATH = ROOT / "data" / "bank_reporting.duckdb"
+    OUTPUT_DIR = ROOT / "output"
+    TABLEAU_DIR = OUTPUT_DIR / "tableau"
+else:
+    RAW_DIR = ROOT / "data" / "raw_backtest"
+    DB_PATH = ROOT / "data" / "backtest.duckdb"
+    OUTPUT_DIR = ROOT / "output" / "backtest"
+    TABLEAU_DIR = OUTPUT_DIR
 
 # ---------------------------------------------------------------------------
 # API
@@ -65,6 +84,24 @@ BANK_LABELS = {
     639:   ("BK",    "Trust & Custody"),
     14:    ("STT",   "Trust & Custody"),
     913:   ("NTRS",  "Trust & Custody"),
+}
+
+# ---------------------------------------------------------------------------
+# Backtest banks: scored with the same pipeline to see whether it would have
+# warned before the failures. Survivors are the control group: regional banks
+# that came under pressure in spring 2023 and did not fail. A model that flags
+# them as loudly as the failures cannot tell the two apart.
+# cert: (short_name, role)
+# ---------------------------------------------------------------------------
+BACKTEST_BANKS = {
+    24735: ("SIVB", "failed"),     # Silicon Valley Bank, failed 2023-03-10
+    57053: ("SBNY", "failed"),     # Signature Bank, failed 2023-03-12
+    59017: ("FRC",  "failed"),     # First Republic Bank, failed 2023-05-01
+    27332: ("FRBK", "failed"),     # Republic First (Republic Bank), failed 2024-04-26
+    57512: ("WAL",  "survived"),   # Western Alliance Bank
+    24045: ("PACW", "survived"),   # Pacific Western Bank (Banc of California after its 2023 merger)
+    2270:  ("ZION", "survived"),   # Zions Bancorporation, N.A.
+    983:   ("CMA",  "survived"),   # Comerica Bank (merged into Fifth Third, 2026)
 }
 
 # ---------------------------------------------------------------------------

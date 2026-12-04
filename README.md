@@ -9,6 +9,7 @@ An end-to-end version of what a bank's **Controller / Regulatory Reporting** tea
 5. **Benchmark** JPMorgan Chase Bank, N.A. against its peers, with extracts for a Tableau dashboard
 6. **Stress-test** capital against an interest-rate shock and commercial real estate (CRE) losses, with the securities duration calibrated to what the 2022 rate rise actually did
 7. **Rate credit risk** with a CAMELS-style scorecard: a 1–5 rating per component and a composite for every bank and quarter, rating migration, and an early-warning watchlist
+8. **Backtest** the stress test and scorecard on the four banks that failed in 2023–24 and four regional banks that came under the same pressure and survived
 
 | | |
 |---|---|
@@ -41,12 +42,18 @@ DuckDB  data/bank_reporting.duckdb
    │  sql/07_camels_scorecard.sql      C/A/E/L/S ratings, composite, migration, watchlist
    ▼
 output/tableau/*.csv  ──►  Tableau Public dashboard (Overview · Variance · Exceptions)
+
+Backtest run (--backtest): top-20 snapshot + 8 backtest banks -> data/raw_backtest
+   │  sql/01-03, 06-07 unchanged; sql/08_backtest.sql evaluates them
+   ▼
+output/backtest/          backtest_summary.md + CSVs
 ```
 
 ```bash
 pip install -r requirements.txt
 python run_pipeline.py                 # pull from the API and rebuild everything (~25s)
 python run_pipeline.py --skip-extract  # rebuild from data/raw without network
+python run_pipeline.py --backtest      # score failed / survivor banks with the same SQL
 python -m pytest tests                 # unit tests: commentary generator, stress test, scorecard
 ```
 
@@ -155,6 +162,29 @@ What it shows: the 20 largest banks sit at composite 1–2 in 671 of 680 bank-qu
 
 This is survivorship: the universe is the 20 largest banks *today*, so the banks that failed in 2023 are not in it. The scorecard's real test is a backtest on SVB, Signature and First Republic, which is the next step.
 
+
+## 8. Backtest: the 2023–24 failures
+
+`python run_pipeline.py --backtest` scores eight more banks with the same SQL (sql/01–03, 06–07), in a separate database, without touching the main outputs. [`sql/08_backtest.sql`](sql/08_backtest.sql) evaluates the results; [`output/backtest/backtest_summary.md`](output/backtest/backtest_summary.md) has the full tables.
+
+| Failed | Failure date | | Survived (control group) |
+|---|---|---|---|
+| Silicon Valley Bank (SIVB) | 2023-03-10 | | Western Alliance (WAL) |
+| Signature Bank (SBNY) | 2023-03-12 | | Pacific Western (PACW) |
+| First Republic (FRC) | 2023-05-01 | | Zions (ZION) |
+| Republic First (FRBK) | 2024-04-26 | | Comerica (CMA) |
+
+The top-20 records are copied from the main snapshot, so the peer set is the same; only the eight banks are pulled from the API, with failure dates taken from FDIC (closing code 211). The duration calibration uses the top-20 banks only, so the failed banks' own 2022 losses do not shape the model that judges them (the factor stays 0.78).
+
+**Results.** Failed banks are judged at their last filing before failure; everyone else at 2022Q4, the last filing before the March 2023 runs.
+
+- **The composite rating missed SVB.** SVB was rated 2 at every filing in 2022, 17th weakest of 28 banks at 2022Q4. Capital (CET1 15.3%) and asset quality were strong, earnings satisfactory. Its liquidity was rated 2 because the liquid-asset ratio counts HTM securities at amortized cost: 62% of assets "liquid", of which 44 points were HTM bonds worth less than their book value. Those bonds were the problem. The composite did rank Republic First and First Republic as the two weakest banks at 2022Q4; the third was Western Alliance, which survived.
+- **Rate losses alone do not pick the failures out.** Ranked by economic CET1 after +200bp, the five weakest banks at 2022Q4 were Schwab, Republic First, SVB, Bank of America and First Republic. Schwab and Bank of America had large losses but stable deposits, and did not fail.
+- **The combination does. At 2022Q4, the last filing before the March 2023 runs, EW5 (sensitivity rated 4+ with uninsured deposits above 60%) flagged all four banks that later failed**, and 3 of the other 24: BNY and State Street (custody banks, whose uninsured deposits are mostly operational) and Comerica. It first fired for SVB in 2022Q1 (12 months before failure), Signature in 2022Q2 (9 months), First Republic in 2022Q1 (14 months) and Republic First in 2022Q1 (25 months). No bank got an EW5 from 2018 to 2021, when rates were near zero and unrealized losses small or negative. It switched off once depositors had left: First Republic's uninsured share was 48% at 2023Q1, after the run, and Republic First's fell to 60% by 2023Q2 while its capital kept weakening (C rated 5 by 2023Q4).
+- **The broad red flags are too broad.** Red flags as a whole (mostly EW3, any component rated 4–5) hit the four survivors in 4–8 of their 8 quarters in 2022–23, nearly as often as the failures. By 2022Q3, 19 of the 28 banks had S rated 4 or 5.
+
+**How far to trust this.** The thresholds were set before the backtest data was pulled, from regulatory lines and the top-20 data. But EW5 was designed knowing what happened to SVB in 2023, so this shows that the thresholds separate these banks, not that someone in 2021 would have thought to build EW5. Eight banks is a small sample. The liquidity lesson (value HTM securities at fair value, or net of unrealized losses, when counting liquid assets) is **not** applied to the model: applying it now would fit the model to the test.
+
 ---
 
 ## Key findings
@@ -169,6 +199,8 @@ This is survivorship: the universe is the 20 largest banks *today*, so the banks
 
 **5. A one-time item drove JPM's 2026Q2 earnings.** Net income rose $3.4B (+24%) QoQ, but securities gains alone added $4.2B pre-tax (from $81M to $4.3B), alongside a jump in equity securities from $0.7B to $4.0B. Without that line the quarter would have been roughly flat. A flux review has to separate recurring drivers from one-time items before reading a headline move.
 
+**6. Rate losses alone did not single out the 2023 failures; rate losses plus run-prone deposits did.** At 2022Q4, Schwab and Bank of America had economic CET1 after a +200bp shock as weak as SVB's, but stable deposits, and survived. The CAMELS-style composite rated SVB 2, 17th weakest of 28 banks, partly because its liquidity metric counted underwater HTM bonds as liquid. The flag that combines the two, unrealized losses with more than 60% uninsured deposits (EW5), picked out all four banks that later failed, 9–25 months ahead, with 3 other banks flagged among 24. The flag was designed after the fact, so this is a check on the thresholds, not a forecast anyone made in 2022.
+
 ---
 
 ## Limitations
@@ -177,17 +209,20 @@ This is survivorship: the universe is the 20 largest banks *today*, so the banks
 - Average-balance ratios use 2 points (this and prior quarter end); FDIC's YTD ratios use more. The difference is small; both are stored.
 - In merger quarters, YTD-derived lines without an FDIC quarterly equivalent (e.g. interest income, taxes) are not comparable. Those rows carry the merger in `structure_events`.
 - Fields first reported in 2018 (e.g. equity securities under ASU 2016-01) have no 2017 base, so 2018 YoY roll-ups for those parents are incomplete.
+- The backtest covers four failures and four survivors. The SVB-pattern flag (EW5) was designed after 2023, so its result is evidence that the thresholds separate these banks, not proof that the signal would have been designed in advance. First Republic's largest losses were on fixed-rate mortgage loans, which the securities-only rate shock does not mark.
 - The stress test shocks the securities book only. Deposit repricing, loan repricing and hedges are not in the Call Report, so the effect of rates on net interest income is not modeled, and hedged AFS positions overstate the loss. The 0.78 duration calibration absorbs part of this on average, not bank by bank. CRE loss rates are assumptions, not estimates from the data.
 
 ## Repository layout
 
 ```
 run_pipeline.py            orchestrates all steps
-src/                       config, extract, load, run_sql, variance_commentary, export
-sql/                       01_staging → 07_camels_scorecard (numbered, run in order)
+src/                       config, extract, load, run_sql, variance_commentary, export, backtest
+sql/                       01_staging → 07_camels_scorecard (numbered, run in order); 08_backtest
 docs/                      data dictionary (.md/.csv), Tableau build guide
 data/raw/                  raw API snapshot (JSON) + FDIC field definitions
+data/raw_backtest/         backtest snapshot: top-20 copy + failed / survivor banks
 output/tableau/            Tableau extracts (CSV)
 output/pipeline_summary.md numbers from the latest run
+output/backtest/           backtest summary and CSVs
 tests/                     unit tests
 ```

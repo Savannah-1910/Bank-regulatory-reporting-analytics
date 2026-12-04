@@ -56,7 +56,8 @@ def con():
         "net_interest_income_q_mm": [0.3] * 2, "noninterest_income_q_mm": [0.1] * 2,
         "noninterest_expense_q_mm": [0.2] * 2,
     })
-    banks = pd.DataFrame({"cert": [AOCI_OUT, AOCI_IN], "aoci_in_cet1": [False, True]})
+    banks = pd.DataFrame({"cert": [AOCI_OUT, AOCI_IN], "aoci_in_cet1": [False, True],
+                          "backtest_role": pd.Series([None, None], dtype="string")})
 
     c = duckdb.connect()
     for name, df in {"stg_call_report": stg, "fct_bank_metrics": metrics, "ref_bank": banks}.items():
@@ -132,3 +133,31 @@ def test_sensitivity_metrics_feed_the_scorecard(con):
                                 WHERE cert = 1 AND report_date = DATE '{TEST_DATE}'""").fetchall())
     assert rows["unrealized_loss_pct_cet1"] == pytest.approx(60.0)     # 6,000 / 10,000
     assert rows["econ_cet1_after_200bp"] == pytest.approx(2.337)
+
+
+def test_backtest_banks_do_not_shape_the_calibration():
+    # Core bank: implied/modeled = 0.5. Backtest bank: twice the loss -> 1.0.
+    # Included, the median would be 0.75; excluded, the factor stays 0.5.
+    rows = [
+        {"cert": 1, **filing(date(2021, 12, 31), False, 100_000.0)},
+        {"cert": 1, **filing(date(2022, 12, 31), False, 94_949.5)},
+        {"cert": 9, **filing(date(2021, 12, 31), False, 100_000.0)},
+        {"cert": 9, **filing(date(2022, 12, 31), False, 89_899.0)},
+    ]
+    banks = pd.DataFrame({"cert": [1, 9], "aoci_in_cet1": [False, False],
+                          "backtest_role": pd.Series([None, "failed"], dtype="string")})
+    metrics = pd.DataFrame(columns=["cert", "report_date", "quarter_label", "merger_quarter",
+                                    "net_interest_income_q_mm", "noninterest_income_q_mm",
+                                    "noninterest_expense_q_mm"]).astype(
+        {"cert": "int64", "report_date": "datetime64[ns]", "quarter_label": "string", "merger_quarter": "bool",
+         "net_interest_income_q_mm": "float64", "noninterest_income_q_mm": "float64",
+         "noninterest_expense_q_mm": "float64"})
+    c = duckdb.connect()
+    for name, df in {"stg_call_report": pd.DataFrame(rows), "fct_bank_metrics": metrics, "ref_bank": banks}.items():
+        c.register(f"{name}_df", df)
+        c.execute(f"CREATE TABLE {name} AS SELECT * FROM {name}_df")
+    c.execute(STRESS_SQL)
+    used = dict(c.execute("SELECT cert, used_in_calibration FROM fct_duration_calibration").fetchall())
+    assert used == {1: True, 9: False}
+    assert c.execute("SELECT calibration_factor FROM ref_duration_calibration").fetchall()[0][0] \
+        == pytest.approx(0.5)
