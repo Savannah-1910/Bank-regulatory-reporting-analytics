@@ -5,5 +5,37 @@
  "extract_start": "20170331",
  "top_n": 20,
  "record_count": 760,
- "field_count": 97
+ "field_count": 117,
+ "fields_added": [
+  {
+   "added_at_utc": "2026-12-04T03:59:12+00:00",
+   "fields": [
+    "SCAA",
+    "SCHF",
+    "SCRDEBT",
+    "SCMTGBK",
+    "SCNM3LES",
+    "SCNM3T12",
+    "SCNM1T3",
+    "SCNM3T5",
+    "SCNM5T15",
+    "SCNMOV15",
+    "SCPT3LES",
+    "SCPT3T12",
+    "SCPT1T3",
+    "SCPT3T5",
+    "SCPT5T15",
+    "SCPTOV15",
+    "SCO3YLES",
+    "SCOOV3Y"
+   ]
+  },
+  {
+   "added_at_utc": "2026-12-04T04:01:37+00:00",
+   "fields": [
+    "LNRENROW",
+    "LNRENROT"
+   ]
+  }
+ ]
 }

@@ -68,6 +68,15 @@ BANK_LABELS = {
 }
 
 # ---------------------------------------------------------------------------
+# Banks whose CET1 includes AOCI (unrealized gains/losses on AFS securities).
+# Under the 2019 tailoring rules, Category I-II firms (U.S. GSIBs and their bank
+# subsidiaries, plus Northern Trust) must include AOCI; Category III-IV firms may
+# opt out, and the large regionals in this universe did. Used by the stress test:
+# an AFS loss hits regulatory CET1 only at these banks. HTM losses never do.
+# ---------------------------------------------------------------------------
+AOCI_IN_CET1 = {628, 3510, 7213, 3511, 33124, 32992, 34221, 639, 14, 913}
+
+# ---------------------------------------------------------------------------
 # Variance (flux) materiality thresholds
 # A line item is flagged only if BOTH conditions hold:
 #   |% change| >= PCT  AND  |$ change| >= AMOUNT
@@ -97,6 +106,26 @@ FIELDS = {
     "SCAF":     ("Available-for-sale securities", "Balance Sheet", "Assets", "point_in_time"),
     "SCEQFV":   ("Equity securities w/ readily determinable fair value", "Balance Sheet", "Assets", "point_in_time"),
     "SCHTMRES": ("Allowance for credit losses on HTM securities", "Balance Sheet", "Assets", "point_in_time"),
+    # ---- Securities detail (stress test): fair value vs. amortized cost, debt securities by
+    # remaining maturity / next repricing (Call Report RC-B Memorandum 2)
+    "SCAA":     ("AFS securities at amortized cost", "Balance Sheet", "Securities Detail", "point_in_time"),
+    "SCHF":     ("HTM securities at fair value", "Balance Sheet", "Securities Detail", "point_in_time"),
+    "SCRDEBT":  ("Debt securities (HTM + AFS)", "Balance Sheet", "Securities Detail", "point_in_time"),
+    "SCMTGBK":  ("Mortgage-backed securities", "Balance Sheet", "Securities Detail", "point_in_time"),
+    "SCNM3LES": ("Non-mortgage debt securities - 3 months or less", "Balance Sheet", "Securities Maturity", "point_in_time"),
+    "SCNM3T12": ("Non-mortgage debt securities - 3 to 12 months", "Balance Sheet", "Securities Maturity", "point_in_time"),
+    "SCNM1T3":  ("Non-mortgage debt securities - 1 to 3 years", "Balance Sheet", "Securities Maturity", "point_in_time"),
+    "SCNM3T5":  ("Non-mortgage debt securities - 3 to 5 years", "Balance Sheet", "Securities Maturity", "point_in_time"),
+    "SCNM5T15": ("Non-mortgage debt securities - 5 to 15 years", "Balance Sheet", "Securities Maturity", "point_in_time"),
+    "SCNMOV15": ("Non-mortgage debt securities - over 15 years", "Balance Sheet", "Securities Maturity", "point_in_time"),
+    "SCPT3LES": ("MBS pass-throughs - 3 months or less", "Balance Sheet", "Securities Maturity", "point_in_time"),
+    "SCPT3T12": ("MBS pass-throughs - 3 to 12 months", "Balance Sheet", "Securities Maturity", "point_in_time"),
+    "SCPT1T3":  ("MBS pass-throughs - 1 to 3 years", "Balance Sheet", "Securities Maturity", "point_in_time"),
+    "SCPT3T5":  ("MBS pass-throughs - 3 to 5 years", "Balance Sheet", "Securities Maturity", "point_in_time"),
+    "SCPT5T15": ("MBS pass-throughs - 5 to 15 years", "Balance Sheet", "Securities Maturity", "point_in_time"),
+    "SCPTOV15": ("MBS pass-throughs - over 15 years", "Balance Sheet", "Securities Maturity", "point_in_time"),
+    "SCO3YLES": ("Other MBS (CMOs) - 3 years or less", "Balance Sheet", "Securities Maturity", "point_in_time"),
+    "SCOOV3Y":  ("Other MBS (CMOs) - over 3 years", "Balance Sheet", "Securities Maturity", "point_in_time"),
     "TRADE":    ("Trading assets", "Balance Sheet", "Assets", "point_in_time"),
     "LNLSGR":   ("Gross loans & leases", "Balance Sheet", "Loans", "point_in_time"),
     "UNINC":    ("Unearned income", "Balance Sheet", "Loans", "point_in_time"),
@@ -117,6 +146,8 @@ FIELDS = {
     "LNRERES":  ("1-4 family residential mortgages", "Balance Sheet", "Loans", "point_in_time"),
     "LNREMULT": ("Multifamily loans", "Balance Sheet", "Loans", "point_in_time"),
     "LNRENRES": ("Non-farm non-residential CRE loans", "Balance Sheet", "Loans", "point_in_time"),
+    "LNRENROW": ("Non-farm non-residential CRE - owner-occupied", "Balance Sheet", "Loans", "point_in_time"),
+    "LNRENROT": ("Non-farm non-residential CRE - other (investor)", "Balance Sheet", "Loans", "point_in_time"),
     "LNCI":     ("C&I loans", "Balance Sheet", "Loans", "point_in_time"),
     "LNCON":    ("Consumer loans", "Balance Sheet", "Loans", "point_in_time"),
     "LNCRCD":   ("Credit card loans", "Balance Sheet", "Loans", "point_in_time"),

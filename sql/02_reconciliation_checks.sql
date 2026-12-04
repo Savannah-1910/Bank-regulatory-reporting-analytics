@@ -31,11 +31,13 @@ SELECT * FROM (VALUES
  ('BS03', 'Total liabilities = sum of liability lines',       'Balance sheet identity', 'LIAB = DEP + FREPP + TRADEL + OTHBRF + SUBND + ALLOTHL',                 'identity',  5.0),
  ('BS04', 'Total equity = bank equity + minority interest',   'Balance sheet identity', 'EQTOT = EQ + EQCONSUB',                                                  'identity',  5.0),
  ('BS05', 'Securities = HTM + AFS + equity sec - HTM ACL',    'Balance sheet identity', 'SC = SCHA + SCAF + SCEQFV - SCHTMRES',                                   'identity',  5.0),
+ ('BS06', 'Debt securities = sum of maturity buckets',        'Balance sheet identity', 'SCRDEBT = non-mortgage (6 buckets) + MBS pass-through (6) + other MBS (2)', 'identity',  5.0),
  ('LN01', 'Net loans = gross loans - allowance',              'Loan identity',          'LNLSNET = LNLSGR - LNATRES',                                             'identity',  5.0),
  ('LN02', 'Gross loans = sum of loan categories - unearned',  'Loan identity',          'LNLSGR = LNRE + LNCI + LNCON + LNAG + LNDEP + LNMUNI + LNFG + LS + LNSOTHER - UNINC', 'identity', 5.0),
  ('LN03', 'RE loans = domestic + foreign',                    'Loan identity',          'LNRE = LNREDOM + LNREFOR',                                               'identity',  5.0),
  ('LN04', 'Domestic RE loans = sum of property types',        'Loan identity',          'LNREDOM = LNRECONS + LNREAG + LNRERES + LNREMULT + LNRENRES',             'identity',  5.0),
  ('LN05', 'Consumer loans = sum of consumer products',        'Loan identity',          'LNCON = LNCRCD + LNAUTO + LNCONRP + LNCONOTH',                           'identity',  5.0),
+ ('LN06', 'Nonfarm nonres CRE = owner-occupied + other',      'Loan identity',          'LNRENRES = LNRENROW + LNRENROT',                                         'identity',  5.0),
  ('DP01', 'Total deposits = domestic + foreign',              'Deposit identity',       'DEP = DEPDOM + DEPFOR',                                                  'identity',  5.0),
  ('DP02', 'Domestic deposits = interest + noninterest bearing','Deposit identity',      'DEPDOM = DEPIDOM + DEPNIDOM',                                            'identity',  5.0),
  ('IS01', 'Net interest income = interest inc - interest exp','Income statement identity','NIM = INTINC - EINTEXP',                                               'identity',  5.0),
@@ -80,6 +82,12 @@ identity AS (
     UNION ALL SELECT 'BS04', cert, report_date, NULL, EQTOT, EQ + coalesce(EQCONSUB,0) FROM s
     UNION ALL SELECT 'BS05', cert, report_date, NULL, SC,
            SCHA + SCAF + coalesce(SCEQFV,0) - coalesce(SCHTMRES,0) FROM s
+    UNION ALL SELECT 'BS06', cert, report_date, NULL, SCRDEBT,
+           coalesce(SCNM3LES,0) + coalesce(SCNM3T12,0) + coalesce(SCNM1T3,0) + coalesce(SCNM3T5,0)
+           + coalesce(SCNM5T15,0) + coalesce(SCNMOV15,0)
+           + coalesce(SCPT3LES,0) + coalesce(SCPT3T12,0) + coalesce(SCPT1T3,0) + coalesce(SCPT3T5,0)
+           + coalesce(SCPT5T15,0) + coalesce(SCPTOV15,0)
+           + coalesce(SCO3YLES,0) + coalesce(SCOOV3Y,0) FROM s
     UNION ALL SELECT 'LN01', cert, report_date, NULL, LNLSNET, LNLSGR - LNATRES FROM s
     UNION ALL SELECT 'LN02', cert, report_date, NULL, LNLSGR,
            LNRE + LNCI + LNCON + coalesce(LNAG,0) + coalesce(LNDEP,0) + coalesce(LNMUNI,0)
@@ -90,6 +98,8 @@ identity AS (
            + coalesce(LNREMULT,0) + coalesce(LNRENRES,0) FROM s
     UNION ALL SELECT 'LN05', cert, report_date, NULL, LNCON,
            coalesce(LNCRCD,0) + coalesce(LNAUTO,0) + coalesce(LNCONRP,0) + coalesce(LNCONOTH,0) FROM s
+    UNION ALL SELECT 'LN06', cert, report_date, NULL, LNRENRES,
+           coalesce(LNRENROW,0) + coalesce(LNRENROT,0) FROM s
     UNION ALL SELECT 'DP01', cert, report_date, NULL, DEP, DEPDOM + coalesce(DEPFOR,0) FROM s
     UNION ALL SELECT 'DP02', cert, report_date, NULL, DEPDOM, DEPIDOM + DEPNIDOM FROM s
     UNION ALL SELECT 'IS01', cert, report_date, NULL, NIM, INTINC - EINTEXP FROM s

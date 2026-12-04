@@ -9,7 +9,14 @@ Step 1a - Extract Call Report data from the FDIC BankFind Suite API.
 Raw API responses are saved as JSON under data/raw/ so the load step is
 reproducible without hitting the API again (and so we have an audit trail of
 exactly what was received).
+
+    python src/extract.py                # full extract (latest quarter, new universe)
+    python src/extract.py --add-fields   # pull only fields added to config.FIELDS since the
+                                         # snapshot, for the same banks and quarters, and merge
+                                         # them in. Existing values are left untouched, so a
+                                         # new field does not move any number already reported.
 """
+import argparse
 import json
 import time
 from datetime import datetime, timezone
@@ -135,5 +142,53 @@ def main() -> None:
     print(f"Raw files written to {RAW_DIR}")
 
 
+def add_fields() -> None:
+    """Supplement the existing snapshot with fields not yet in financials.json."""
+    manifest = json.loads((RAW_DIR / "manifest.json").read_text())
+    financials = json.loads((RAW_DIR / "financials.json").read_text())
+    universe = json.loads((RAW_DIR / "universe.json").read_text())
+
+    present = set().union(*(r.keys() for r in financials))
+    missing = [f for f in FIELDS if f not in present]
+    if not missing:
+        print("All configured fields are already in the snapshot.")
+        return
+    print(f"Pulling {len(missing)} new fields: {', '.join(missing)}")
+
+    cert_filter = " OR ".join(str(b["CERT"]) for b in universe)
+    rows = _get_all("financials", {
+        "filters": (f"CERT:({cert_filter}) AND "
+                    f"REPDTE:[{manifest['extract_start']} TO {manifest['latest_report_date']}]"),
+        "fields": ",".join(["CERT", "REPDTE", *missing]),
+        "sort_by": "REPDTE", "sort_order": "ASC",
+    })
+    extra = {(int(r["CERT"]), str(r["REPDTE"])): r for r in rows}
+
+    matched = 0
+    for rec in financials:
+        new = extra.get((int(rec["CERT"]), str(rec["REPDTE"])))
+        if new:
+            matched += 1
+        for f in missing:
+            rec[f] = new.get(f) if new else None
+    if matched != len(financials):
+        raise RuntimeError(f"only {matched} of {len(financials)} snapshot records matched the new pull")
+
+    manifest["field_count"] = len(FIELDS)
+    manifest.setdefault("fields_added", []).append({
+        "added_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "fields": missing,
+    })
+    (RAW_DIR / "financials.json").write_text(json.dumps(financials))
+    (RAW_DIR / "manifest.json").write_text(json.dumps(manifest, indent=1))
+    print(f"Merged {len(missing)} fields into {matched:,} records")
+
+
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--add-fields", action="store_true",
+                        help="pull only fields missing from the snapshot, for the same banks and quarters")
+    if parser.parse_args().add_fields:
+        add_fields()
+    else:
+        main()

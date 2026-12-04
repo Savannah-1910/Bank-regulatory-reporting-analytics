@@ -37,8 +37,9 @@ def main() -> None:
     step("4. Variance analysis  (sql/04 + driver commentary)", lambda: (run_sql.run_scripts(["04"]),
                                                                         variance_commentary.main()))
     step("5. Peer benchmark  (sql/05)", run_sql.run_scripts, ["05"])
-    step("6. CAMELS-style scorecard + watchlist  (sql/06)", run_sql.run_scripts, ["06"])
-    step("7. Export  (Tableau CSVs + run summary)", export.main)
+    step("6. Stress test: rate shock + CRE losses  (sql/06)", run_sql.run_scripts, ["06"])
+    step("7. CAMELS-style scorecard + watchlist  (sql/07)", run_sql.run_scripts, ["07"])
+    step("8. Export  (Tableau CSVs + run summary)", export.main)
 
 
 if __name__ == "__main__":

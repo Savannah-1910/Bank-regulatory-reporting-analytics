@@ -4,9 +4,13 @@ cert,short_name,peer_group,report_date,quarter_label,flag_id,flag_name,component
 4297,COF,Consumer / Card,2018-06-30,2018Q2,EW4,Bottom decile vs. peers,A,Asset quality at peer percentile 5.3 (prior quarter 5.3)
 6560,HBAN,Super-Regional,2018-06-30,2018Q2,EW4,Bottom decile vs. peers,L,Liquidity at peer percentile 5.3 (prior quarter 5.3)
 6384,PNC,Super-Regional,2018-06-30,2018Q2,EW4,Bottom decile vs. peers,C,Capital adequacy at peer percentile 0.0 (prior quarter 0.0)
+57450,SCHW,Investment Bank / Wealth,2018-06-30,2018Q2,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+57450,SCHW,Investment Bank / Wealth,2018-06-30,2018Q2,EW4,Bottom decile vs. peers,S,Sensitivity to market risk at peer percentile 0.0 (prior quarter 0.0)
 18409,TD US,Super-Regional,2018-06-30,2018Q2,EW4,Bottom decile vs. peers,E,Earnings at peer percentile 5.3 (prior quarter 5.3)
 6548,USB,Super-Regional,2018-06-30,2018Q2,EW4,Bottom decile vs. peers,C,Capital adequacy at peer percentile 5.3 (prior quarter 5.3)
 3511,WFC,Universal / Money-Center,2018-06-30,2018Q2,EW4,Bottom decile vs. peers,A,Asset quality at peer percentile 0.0 (prior quarter 0.0)
+6560,HBAN,Super-Regional,2018-09-30,2018Q3,EW4,Bottom decile vs. peers,S,Sensitivity to market risk at peer percentile 5.3 (prior quarter 5.3)
+57450,SCHW,Investment Bank / Wealth,2018-09-30,2018Q3,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
 18409,TD US,Super-Regional,2018-09-30,2018Q3,EW4,Bottom decile vs. peers,A,Asset quality at peer percentile 0.0 (prior quarter 5.3)
 6548,USB,Super-Regional,2018-09-30,2018Q3,EW4,Bottom decile vs. peers,A,Asset quality at peer percentile 0.0 (prior quarter 5.3)
 4297,COF,Consumer / Card,2019-06-30,2019Q2,EW4,Bottom decile vs. peers,E,Earnings at peer percentile 0.0 (prior quarter 5.3)
@@ -16,20 +20,20 @@ cert,short_name,peer_group,report_date,quarter_label,flag_id,flag_name,component
 57957,CFG,Super-Regional,2020-03-31,2020Q1,EW1,Composite downgrade,,Composite rating 2 -> 3 (weakest component: L)
 57957,CFG,Super-Regional,2020-03-31,2020Q1,EW3,Weak component,L,Liquidity rated 4 (weakest metric: Liquid assets to total assets)
 4297,COF,Consumer / Card,2020-03-31,2020Q1,EW3,Weak component,E,Earnings rated 4 (weakest metric: Return on assets (ROA))
-4297,COF,Consumer / Card,2020-06-30,2020Q2,EW2,Deteriorating trend,,"Composite score +0.59 over 4 quarters (now 2.44, rating 2)"
 4297,COF,Consumer / Card,2020-06-30,2020Q2,EW3,Weak component,E,Earnings rated 4 (weakest metric: Return on assets (ROA))
-33124,GS,Investment Bank / Wealth,2020-06-30,2020Q2,EW2,Deteriorating trend,,"Composite score +0.65 over 4 quarters (now 2.19, rating 2)"
+33124,GS,Investment Bank / Wealth,2020-06-30,2020Q2,EW2,Deteriorating trend,,"Composite score +0.51 over 4 quarters (now 1.97, rating 2)"
 9846,TFC,Super-Regional,2020-06-30,2020Q2,EW4,Bottom decile vs. peers,C,Capital adequacy at peer percentile 0.0 (prior quarter 5.3)
 3511,WFC,Universal / Money-Center,2020-06-30,2020Q2,EW3,Weak component,E,Earnings rated 4 (weakest metric: Return on assets (ROA))
 4297,COF,Consumer / Card,2020-09-30,2020Q3,EW3,Weak component,E,Earnings rated 4 (weakest metric: Return on assets (ROA))
 33124,GS,Investment Bank / Wealth,2020-09-30,2020Q3,EW4,Bottom decile vs. peers,A,Asset quality at peer percentile 5.3 (prior quarter 0.0)
-9846,TFC,Super-Regional,2020-09-30,2020Q3,EW2,Deteriorating trend,,"Composite score +0.50 over 4 quarters (now 2.12, rating 2)"
 3511,WFC,Universal / Money-Center,2020-09-30,2020Q3,EW3,Weak component,E,Earnings rated 4 (weakest metric: Return on assets (ROA))
 3511,WFC,Universal / Money-Center,2020-09-30,2020Q3,EW4,Bottom decile vs. peers,E,Earnings at peer percentile 0.0 (prior quarter 5.3)
 4297,COF,Consumer / Card,2020-12-31,2020Q4,EW3,Weak component,E,Earnings rated 4 (weakest metric: Return on assets (ROA))
+57450,SCHW,Investment Bank / Wealth,2020-12-31,2020Q4,EW4,Bottom decile vs. peers,S,Sensitivity to market risk at peer percentile 0.0 (prior quarter 0.0)
 3511,WFC,Universal / Money-Center,2020-12-31,2020Q4,EW3,Weak component,E,Earnings rated 5 (weakest metric: Return on assets (ROA))
-33124,GS,Investment Bank / Wealth,2021-03-31,2021Q1,EW2,Deteriorating trend,,"Composite score +0.54 over 4 quarters (now 2.39, rating 2)"
-34221,MS PB,Investment Bank / Wealth,2021-03-31,2021Q1,EW2,Deteriorating trend,,"Composite score +0.62 over 4 quarters (now 1.77, rating 2)"
+33124,GS,Investment Bank / Wealth,2021-03-31,2021Q1,EW2,Deteriorating trend,,"Composite score +0.50 over 4 quarters (now 2.21, rating 2)"
+34221,MS PB,Investment Bank / Wealth,2021-03-31,2021Q1,EW2,Deteriorating trend,,"Composite score +0.52 over 4 quarters (now 1.65, rating 2)"
+57450,SCHW,Investment Bank / Wealth,2021-03-31,2021Q1,EW2,Deteriorating trend,,"Composite score +0.63 over 4 quarters (now 1.92, rating 2)"
 3511,WFC,Universal / Money-Center,2021-03-31,2021Q1,EW3,Weak component,E,Earnings rated 4 (weakest metric: Return on assets (ROA))
 639,BK,Trust & Custody,2021-06-30,2021Q2,EW3,Weak component,E,Earnings rated 4 (weakest metric: Return on assets (ROA))
 18409,TD US,Super-Regional,2021-06-30,2021Q2,EW4,Bottom decile vs. peers,E,Earnings at peer percentile 5.3 (prior quarter 5.3)
@@ -41,50 +45,182 @@ cert,short_name,peer_group,report_date,quarter_label,flag_id,flag_name,component
 6560,HBAN,Super-Regional,2021-12-31,2021Q4,EW4,Bottom decile vs. peers,C,Capital adequacy at peer percentile 0.0 (prior quarter 0.0)
 14,STT,Trust & Custody,2021-12-31,2021Q4,EW4,Bottom decile vs. peers,E,Earnings at peer percentile 5.3 (prior quarter 5.3)
 9846,TFC,Super-Regional,2021-12-31,2021Q4,EW4,Bottom decile vs. peers,C,Capital adequacy at peer percentile 0.0 (prior quarter 5.3)
+9846,TFC,Super-Regional,2021-12-31,2021Q4,EW4,Bottom decile vs. peers,S,Sensitivity to market risk at peer percentile 0.0 (prior quarter 0.0)
+3510,BAC,Universal / Money-Center,2022-03-31,2022Q1,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+3510,BAC,Universal / Money-Center,2022-03-31,2022Q1,EW4,Bottom decile vs. peers,S,Sensitivity to market risk at peer percentile 5.3 (prior quarter 5.3)
+639,BK,Trust & Custody,2022-03-31,2022Q1,EW2,Deteriorating trend,,"Composite score +0.53 over 4 quarters (now 2.27, rating 2)"
 639,BK,Trust & Custody,2022-03-31,2022Q1,EW3,Weak component,E,Earnings rated 4 (weakest metric: Return on assets (ROA))
+57450,SCHW,Investment Bank / Wealth,2022-03-31,2022Q1,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+57450,SCHW,Investment Bank / Wealth,2022-03-31,2022Q1,EW4,Bottom decile vs. peers,S,Sensitivity to market risk at peer percentile 0.0 (prior quarter 5.3)
+9846,TFC,Super-Regional,2022-03-31,2022Q1,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+6548,USB,Super-Regional,2022-03-31,2022Q1,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
 6548,USB,Super-Regional,2022-03-31,2022Q1,EW4,Bottom decile vs. peers,C,Capital adequacy at peer percentile 0.0 (prior quarter 0.0)
+3510,BAC,Universal / Money-Center,2022-06-30,2022Q2,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+639,BK,Trust & Custody,2022-06-30,2022Q2,EW1,Composite downgrade,,Composite rating 2 -> 3 (weakest component: E)
+639,BK,Trust & Custody,2022-06-30,2022Q2,EW2,Deteriorating trend,,"Composite score +0.62 over 4 quarters (now 2.50, rating 3)"
 639,BK,Trust & Custody,2022-06-30,2022Q2,EW3,Weak component,E,Earnings rated 4 (weakest metric: Return on assets (ROA))
+639,BK,Trust & Custody,2022-06-30,2022Q2,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+639,BK,Trust & Custody,2022-06-30,2022Q2,EW5,Rate-loss + run-risk (SVB pattern),S,"Unrealized losses 46% of CET1, economic CET1 after +200bp 6.5%, uninsured deposits 93%"
+4297,COF,Consumer / Card,2022-06-30,2022Q2,EW2,Deteriorating trend,,"Composite score +0.55 over 4 quarters (now 2.15, rating 2)"
+6672,FITB,Super-Regional,2022-06-30,2022Q2,EW2,Deteriorating trend,,"Composite score +0.54 over 4 quarters (now 2.10, rating 2)"
+6560,HBAN,Super-Regional,2022-06-30,2022Q2,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+6384,PNC,Super-Regional,2022-06-30,2022Q2,EW2,Deteriorating trend,,"Composite score +0.53 over 4 quarters (now 2.23, rating 2)"
 6384,PNC,Super-Regional,2022-06-30,2022Q2,EW4,Bottom decile vs. peers,C,Capital adequacy at peer percentile 5.3 (prior quarter 0.0)
-4297,COF,Consumer / Card,2022-09-30,2022Q3,EW2,Deteriorating trend,,"Composite score +0.52 over 4 quarters (now 2.28, rating 2)"
+57450,SCHW,Investment Bank / Wealth,2022-06-30,2022Q2,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+9846,TFC,Super-Regional,2022-06-30,2022Q2,EW1,Composite downgrade,,Composite rating 2 -> 3 (weakest component: S)
+9846,TFC,Super-Regional,2022-06-30,2022Q2,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+6548,USB,Super-Regional,2022-06-30,2022Q2,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+3511,WFC,Universal / Money-Center,2022-06-30,2022Q2,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+3510,BAC,Universal / Money-Center,2022-09-30,2022Q3,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+639,BK,Trust & Custody,2022-09-30,2022Q3,EW2,Deteriorating trend,,"Composite score +0.67 over 4 quarters (now 2.55, rating 3)"
+639,BK,Trust & Custody,2022-09-30,2022Q3,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+639,BK,Trust & Custody,2022-09-30,2022Q3,EW5,Rate-loss + run-risk (SVB pattern),S,"Unrealized losses 71% of CET1, economic CET1 after +200bp 5.5%, uninsured deposits 92%"
+16571,BMO US,Super-Regional,2022-09-30,2022Q3,EW2,Deteriorating trend,,"Composite score +0.58 over 4 quarters (now 2.26, rating 2)"
+16571,BMO US,Super-Regional,2022-09-30,2022Q3,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+4297,COF,Consumer / Card,2022-09-30,2022Q3,EW2,Deteriorating trend,,"Composite score +0.78 over 4 quarters (now 2.48, rating 2)"
+4297,COF,Consumer / Card,2022-09-30,2022Q3,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+6672,FITB,Super-Regional,2022-09-30,2022Q3,EW2,Deteriorating trend,,"Composite score +0.67 over 4 quarters (now 2.25, rating 2)"
+6672,FITB,Super-Regional,2022-09-30,2022Q3,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+6560,HBAN,Super-Regional,2022-09-30,2022Q3,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
 6560,HBAN,Super-Regional,2022-09-30,2022Q3,EW4,Bottom decile vs. peers,L,Liquidity at peer percentile 5.3 (prior quarter 5.3)
+6384,PNC,Super-Regional,2022-09-30,2022Q3,EW2,Deteriorating trend,,"Composite score +0.63 over 4 quarters (now 2.38, rating 2)"
+6384,PNC,Super-Regional,2022-09-30,2022Q3,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+57450,SCHW,Investment Bank / Wealth,2022-09-30,2022Q3,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+14,STT,Trust & Custody,2022-09-30,2022Q3,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Unrealized securities losses / CET1)
+14,STT,Trust & Custody,2022-09-30,2022Q3,EW5,Rate-loss + run-risk (SVB pattern),S,"Unrealized losses 44% of CET1, economic CET1 after +200bp 7.7%, uninsured deposits 91%"
+9846,TFC,Super-Regional,2022-09-30,2022Q3,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+6548,USB,Super-Regional,2022-09-30,2022Q3,EW2,Deteriorating trend,,"Composite score +0.65 over 4 quarters (now 2.42, rating 2)"
+6548,USB,Super-Regional,2022-09-30,2022Q3,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+3511,WFC,Universal / Money-Center,2022-09-30,2022Q3,EW2,Deteriorating trend,,"Composite score +0.72 over 4 quarters (now 2.45, rating 2)"
+3511,WFC,Universal / Money-Center,2022-09-30,2022Q3,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+3510,BAC,Universal / Money-Center,2022-12-31,2022Q4,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
 639,BK,Trust & Custody,2022-12-31,2022Q4,EW3,Weak component,E,Earnings rated 4 (weakest metric: Return on assets (ROA))
+639,BK,Trust & Custody,2022-12-31,2022Q4,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Unrealized securities losses / CET1)
+639,BK,Trust & Custody,2022-12-31,2022Q4,EW5,Rate-loss + run-risk (SVB pattern),S,"Unrealized losses 61% of CET1, economic CET1 after +200bp 7.0%, uninsured deposits 91%"
 4297,COF,Consumer / Card,2022-12-31,2022Q4,EW4,Bottom decile vs. peers,A,Asset quality at peer percentile 0.0 (prior quarter 0.0)
-16571,BMO US,Super-Regional,2023-03-31,2023Q1,EW2,Deteriorating trend,,"Composite score +0.59 over 4 quarters (now 2.38, rating 2)"
+11063,FCNCA,Super-Regional,2022-12-31,2022Q4,EW2,Deteriorating trend,,"Composite score +0.65 over 4 quarters (now 2.14, rating 2)"
+6672,FITB,Super-Regional,2022-12-31,2022Q4,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+6560,HBAN,Super-Regional,2022-12-31,2022Q4,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+6384,PNC,Super-Regional,2022-12-31,2022Q4,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+57450,SCHW,Investment Bank / Wealth,2022-12-31,2022Q4,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+14,STT,Trust & Custody,2022-12-31,2022Q4,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Unrealized securities losses / CET1)
+14,STT,Trust & Custody,2022-12-31,2022Q4,EW5,Rate-loss + run-risk (SVB pattern),S,"Unrealized losses 44% of CET1, economic CET1 after +200bp 7.6%, uninsured deposits 92%"
+9846,TFC,Super-Regional,2022-12-31,2022Q4,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+6548,USB,Super-Regional,2022-12-31,2022Q4,EW2,Deteriorating trend,,"Composite score +0.61 over 4 quarters (now 2.48, rating 2)"
+6548,USB,Super-Regional,2022-12-31,2022Q4,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+3511,WFC,Universal / Money-Center,2022-12-31,2022Q4,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+3510,BAC,Universal / Money-Center,2023-03-31,2023Q1,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+639,BK,Trust & Custody,2023-03-31,2023Q1,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Unrealized securities losses / CET1)
+639,BK,Trust & Custody,2023-03-31,2023Q1,EW5,Rate-loss + run-risk (SVB pattern),S,"Unrealized losses 52% of CET1, economic CET1 after +200bp 7.6%, uninsured deposits 93%"
 16571,BMO US,Super-Regional,2023-03-31,2023Q1,EW3,Weak component,E,Earnings rated 5 (weakest metric: Return on assets (ROA))
 16571,BMO US,Super-Regional,2023-03-31,2023Q1,EW4,Bottom decile vs. peers,E,Earnings at peer percentile 0.0 (prior quarter 5.3)
 11063,FCNCA,Super-Regional,2023-03-31,2023Q1,EW4,Bottom decile vs. peers,L,Liquidity at peer percentile 0.0 (prior quarter 5.3)
+6672,FITB,Super-Regional,2023-03-31,2023Q1,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+6560,HBAN,Super-Regional,2023-03-31,2023Q1,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+57450,SCHW,Investment Bank / Wealth,2023-03-31,2023Q1,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+9846,TFC,Super-Regional,2023-03-31,2023Q1,EW1,Composite downgrade,,Composite rating 2 -> 3 (weakest component: S)
+9846,TFC,Super-Regional,2023-03-31,2023Q1,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+6548,USB,Super-Regional,2023-03-31,2023Q1,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+3511,WFC,Universal / Money-Center,2023-03-31,2023Q1,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+3510,BAC,Universal / Money-Center,2023-06-30,2023Q2,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+639,BK,Trust & Custody,2023-06-30,2023Q2,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Unrealized securities losses / CET1)
+639,BK,Trust & Custody,2023-06-30,2023Q2,EW5,Rate-loss + run-risk (SVB pattern),S,"Unrealized losses 56% of CET1, economic CET1 after +200bp 7.7%, uninsured deposits 94%"
 16571,BMO US,Super-Regional,2023-06-30,2023Q2,EW3,Weak component,E,Earnings rated 5 (weakest metric: Return on assets (ROA))
+6672,FITB,Super-Regional,2023-06-30,2023Q2,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+6560,HBAN,Super-Regional,2023-06-30,2023Q2,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+57450,SCHW,Investment Bank / Wealth,2023-06-30,2023Q2,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+14,STT,Trust & Custody,2023-06-30,2023Q2,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+14,STT,Trust & Custody,2023-06-30,2023Q2,EW5,Rate-loss + run-risk (SVB pattern),S,"Unrealized losses 44% of CET1, economic CET1 after +200bp 7.2%, uninsured deposits 91%"
+9846,TFC,Super-Regional,2023-06-30,2023Q2,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+9846,TFC,Super-Regional,2023-06-30,2023Q2,EW4,Bottom decile vs. peers,S,Sensitivity to market risk at peer percentile 5.3 (prior quarter 5.3)
+6548,USB,Super-Regional,2023-06-30,2023Q2,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+3511,WFC,Universal / Money-Center,2023-06-30,2023Q2,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+3510,BAC,Universal / Money-Center,2023-09-30,2023Q3,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+639,BK,Trust & Custody,2023-09-30,2023Q3,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Unrealized securities losses / CET1)
+639,BK,Trust & Custody,2023-09-30,2023Q3,EW5,Rate-loss + run-risk (SVB pattern),S,"Unrealized losses 62% of CET1, economic CET1 after +200bp 7.5%, uninsured deposits 94%"
 16571,BMO US,Super-Regional,2023-09-30,2023Q3,EW1,Composite downgrade,,Composite rating 2 -> 3 (weakest component: E)
-16571,BMO US,Super-Regional,2023-09-30,2023Q3,EW2,Deteriorating trend,,"Composite score +0.58 over 4 quarters (now 2.53, rating 3)"
 16571,BMO US,Super-Regional,2023-09-30,2023Q3,EW3,Weak component,E,Earnings rated 5 (weakest metric: Return on assets (ROA))
+16571,BMO US,Super-Regional,2023-09-30,2023Q3,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
 57957,CFG,Super-Regional,2023-09-30,2023Q3,EW4,Bottom decile vs. peers,A,Asset quality at peer percentile 5.3 (prior quarter 5.3)
+6672,FITB,Super-Regional,2023-09-30,2023Q3,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
 33124,GS,Investment Bank / Wealth,2023-09-30,2023Q3,EW4,Bottom decile vs. peers,A,Asset quality at peer percentile 5.3 (prior quarter 5.3)
+6560,HBAN,Super-Regional,2023-09-30,2023Q3,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+6384,PNC,Super-Regional,2023-09-30,2023Q3,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+57450,SCHW,Investment Bank / Wealth,2023-09-30,2023Q3,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+14,STT,Trust & Custody,2023-09-30,2023Q3,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+14,STT,Trust & Custody,2023-09-30,2023Q3,EW5,Rate-loss + run-risk (SVB pattern),S,"Unrealized losses 50% of CET1, economic CET1 after +200bp 6.0%, uninsured deposits 91%"
+9846,TFC,Super-Regional,2023-09-30,2023Q3,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+6548,USB,Super-Regional,2023-09-30,2023Q3,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+3511,WFC,Universal / Money-Center,2023-09-30,2023Q3,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
 3511,WFC,Universal / Money-Center,2023-09-30,2023Q3,EW4,Bottom decile vs. peers,A,Asset quality at peer percentile 5.3 (prior quarter 5.3)
-16571,BMO US,Super-Regional,2023-12-31,2023Q4,EW2,Deteriorating trend,,"Composite score +0.58 over 4 quarters (now 2.42, rating 2)"
+3510,BAC,Universal / Money-Center,2023-12-31,2023Q4,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
 16571,BMO US,Super-Regional,2023-12-31,2023Q4,EW3,Weak component,E,Earnings rated 5 (weakest metric: Return on assets (ROA))
+6560,HBAN,Super-Regional,2023-12-31,2023Q4,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+57450,SCHW,Investment Bank / Wealth,2023-12-31,2023Q4,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+14,STT,Trust & Custody,2023-12-31,2023Q4,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+14,STT,Trust & Custody,2023-12-31,2023Q4,EW5,Rate-loss + run-risk (SVB pattern),S,"Unrealized losses 35% of CET1, economic CET1 after +200bp 7.4%, uninsured deposits 90%"
+9846,TFC,Super-Regional,2023-12-31,2023Q4,EW1,Composite downgrade,,Composite rating 2 -> 3 (weakest component: E)
 9846,TFC,Super-Regional,2023-12-31,2023Q4,EW3,Weak component,E,Earnings rated 5 (weakest metric: Return on assets (ROA))
+9846,TFC,Super-Regional,2023-12-31,2023Q4,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+3510,BAC,Universal / Money-Center,2024-03-31,2024Q1,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+639,BK,Trust & Custody,2024-03-31,2024Q1,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Unrealized securities losses / CET1)
+639,BK,Trust & Custody,2024-03-31,2024Q1,EW5,Rate-loss + run-risk (SVB pattern),S,"Unrealized losses 45% of CET1, economic CET1 after +200bp 8.1%, uninsured deposits 93%"
 16571,BMO US,Super-Regional,2024-03-31,2024Q1,EW3,Weak component,E,Earnings rated 4 (weakest metric: Return on assets (ROA))
+6560,HBAN,Super-Regional,2024-03-31,2024Q1,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
 6560,HBAN,Super-Regional,2024-03-31,2024Q1,EW4,Bottom decile vs. peers,C,Capital adequacy at peer percentile 0.0 (prior quarter 0.0)
+57450,SCHW,Investment Bank / Wealth,2024-03-31,2024Q1,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+14,STT,Trust & Custody,2024-03-31,2024Q1,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+14,STT,Trust & Custody,2024-03-31,2024Q1,EW5,Rate-loss + run-risk (SVB pattern),S,"Unrealized losses 36% of CET1, economic CET1 after +200bp 7.3%, uninsured deposits 91%"
 18409,TD US,Super-Regional,2024-03-31,2024Q1,EW3,Weak component,E,Earnings rated 4 (weakest metric: Return on assets (ROA))
 9846,TFC,Super-Regional,2024-03-31,2024Q1,EW3,Weak component,E,Earnings rated 5 (weakest metric: Return on assets (ROA))
+9846,TFC,Super-Regional,2024-03-31,2024Q1,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
 9846,TFC,Super-Regional,2024-03-31,2024Q1,EW4,Bottom decile vs. peers,E,Earnings at peer percentile 0.0 (prior quarter 0.0)
+9846,TFC,Super-Regional,2024-03-31,2024Q1,EW4,Bottom decile vs. peers,S,Sensitivity to market risk at peer percentile 5.3 (prior quarter 5.3)
+6548,USB,Super-Regional,2024-03-31,2024Q1,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+3511,WFC,Universal / Money-Center,2024-03-31,2024Q1,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+3510,BAC,Universal / Money-Center,2024-06-30,2024Q2,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+639,BK,Trust & Custody,2024-06-30,2024Q2,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Unrealized securities losses / CET1)
+639,BK,Trust & Custody,2024-06-30,2024Q2,EW5,Rate-loss + run-risk (SVB pattern),S,"Unrealized losses 44% of CET1, economic CET1 after +200bp 8.5%, uninsured deposits 93%"
 16571,BMO US,Super-Regional,2024-06-30,2024Q2,EW3,Weak component,E,Earnings rated 4 (weakest metric: Return on assets (ROA))
+6560,HBAN,Super-Regional,2024-06-30,2024Q2,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
 57450,SCHW,Investment Bank / Wealth,2024-06-30,2024Q2,EW3,Weak component,E,Earnings rated 4 (weakest metric: Return on assets (ROA))
+57450,SCHW,Investment Bank / Wealth,2024-06-30,2024Q2,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+14,STT,Trust & Custody,2024-06-30,2024Q2,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+14,STT,Trust & Custody,2024-06-30,2024Q2,EW5,Rate-loss + run-risk (SVB pattern),S,"Unrealized losses 36% of CET1, economic CET1 after +200bp 7.2%, uninsured deposits 91%"
 18409,TD US,Super-Regional,2024-06-30,2024Q2,EW3,Weak component,E,Earnings rated 4 (weakest metric: Return on assets (ROA))
 9846,TFC,Super-Regional,2024-06-30,2024Q2,EW3,Weak component,E,Earnings rated 5 (weakest metric: Return on assets (ROA))
+6548,USB,Super-Regional,2024-06-30,2024Q2,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+3510,BAC,Universal / Money-Center,2024-09-30,2024Q3,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
 57957,CFG,Super-Regional,2024-09-30,2024Q3,EW4,Bottom decile vs. peers,A,Asset quality at peer percentile 5.3 (prior quarter 5.3)
+6560,HBAN,Super-Regional,2024-09-30,2024Q3,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
 57450,SCHW,Investment Bank / Wealth,2024-09-30,2024Q3,EW3,Weak component,E,Earnings rated 4 (weakest metric: Return on assets (ROA))
-18409,TD US,Super-Regional,2024-09-30,2024Q3,EW2,Deteriorating trend,,"Composite score +0.54 over 4 quarters (now 2.17, rating 2)"
 18409,TD US,Super-Regional,2024-09-30,2024Q3,EW3,Weak component,E,Earnings rated 5 (weakest metric: Return on assets (ROA))
 9846,TFC,Super-Regional,2024-09-30,2024Q3,EW3,Weak component,E,Earnings rated 5 (weakest metric: Return on assets (ROA))
 3511,WFC,Universal / Money-Center,2024-09-30,2024Q3,EW4,Bottom decile vs. peers,A,Asset quality at peer percentile 5.3 (prior quarter 5.3)
+3510,BAC,Universal / Money-Center,2024-12-31,2024Q4,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+6560,HBAN,Super-Regional,2024-12-31,2024Q4,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+6560,HBAN,Super-Regional,2024-12-31,2024Q4,EW4,Bottom decile vs. peers,S,Sensitivity to market risk at peer percentile 5.3 (prior quarter 5.3)
 18409,TD US,Super-Regional,2024-12-31,2024Q4,EW3,Weak component,E,Earnings rated 5 (weakest metric: Return on assets (ROA))
 18409,TD US,Super-Regional,2024-12-31,2024Q4,EW4,Bottom decile vs. peers,E,Earnings at peer percentile 0.0 (prior quarter 0.0)
+6548,USB,Super-Regional,2024-12-31,2024Q4,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+3510,BAC,Universal / Money-Center,2025-03-31,2025Q1,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+6560,HBAN,Super-Regional,2025-03-31,2025Q1,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
 57450,SCHW,Investment Bank / Wealth,2025-03-31,2025Q1,EW4,Bottom decile vs. peers,E,Earnings at peer percentile 5.3 (prior quarter 5.3)
 14,STT,Trust & Custody,2025-03-31,2025Q1,EW4,Bottom decile vs. peers,E,Earnings at peer percentile 5.3 (prior quarter 5.3)
 18409,TD US,Super-Regional,2025-03-31,2025Q1,EW3,Weak component,E,Earnings rated 5 (weakest metric: Return on assets (ROA))
+3510,BAC,Universal / Money-Center,2025-06-30,2025Q2,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+6560,HBAN,Super-Regional,2025-06-30,2025Q2,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
 18409,TD US,Super-Regional,2025-06-30,2025Q2,EW3,Weak component,E,Earnings rated 5 (weakest metric: Return on assets (ROA))
+9846,TFC,Super-Regional,2025-06-30,2025Q2,EW3,Weak component,S,Sensitivity to market risk rated 4 (weakest metric: Economic CET1 ratio after +200bp)
+3510,BAC,Universal / Money-Center,2025-09-30,2025Q3,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
 4297,COF,Consumer / Card,2025-09-30,2025Q3,EW4,Bottom decile vs. peers,E,Earnings at peer percentile 5.3 (prior quarter 5.3)
 18409,TD US,Super-Regional,2025-09-30,2025Q3,EW3,Weak component,E,Earnings rated 4 (weakest metric: Return on assets (ROA))
+9846,TFC,Super-Regional,2025-09-30,2025Q3,EW4,Bottom decile vs. peers,S,Sensitivity to market risk at peer percentile 5.3 (prior quarter 5.3)
+3510,BAC,Universal / Money-Center,2025-12-31,2025Q4,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
 33124,GS,Investment Bank / Wealth,2025-12-31,2025Q4,EW4,Bottom decile vs. peers,A,Asset quality at peer percentile 5.3 (prior quarter 5.3)
 18409,TD US,Super-Regional,2025-12-31,2025Q4,EW3,Weak component,E,Earnings rated 4 (weakest metric: Return on assets (ROA))
+3510,BAC,Universal / Money-Center,2026-03-31,2026Q1,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+6548,USB,Super-Regional,2026-03-31,2026Q1,EW4,Bottom decile vs. peers,S,Sensitivity to market risk at peer percentile 5.3 (prior quarter 5.3)
+3511,WFC,Universal / Money-Center,2026-03-31,2026Q1,EW4,Bottom decile vs. peers,S,Sensitivity to market risk at peer percentile 5.3 (prior quarter 5.3)
+3510,BAC,Universal / Money-Center,2026-06-30,2026Q2,EW3,Weak component,S,Sensitivity to market risk rated 5 (weakest metric: Economic CET1 ratio after +200bp)
+57450,SCHW,Investment Bank / Wealth,2026-06-30,2026Q2,EW4,Bottom decile vs. peers,S,Sensitivity to market risk at peer percentile 5.3 (prior quarter 5.3)

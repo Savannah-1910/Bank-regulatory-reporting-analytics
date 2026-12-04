@@ -1,7 +1,8 @@
 """Tests for sql/06_camels_scorecard.sql, run on a small synthetic dataset.
 
-The SQL reads only ref_bank and fct_metrics_long, so each test builds those two
-tables in an in-memory DuckDB, runs the real script, and checks the output.
+The SQL reads only ref_bank, fct_metrics_long and fct_sensitivity_metrics, so
+each test builds those tables in an in-memory DuckDB, runs the real script, and
+checks the output.
 """
 import sys
 from datetime import date
@@ -16,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from config import SQL_DIR  # noqa: E402
 from run_sql import render  # noqa: E402
 
-SCORECARD_SQL = render((SQL_DIR / "06_camels_scorecard.sql").read_text(encoding="utf-8"))
+SCORECARD_SQL = render((SQL_DIR / "07_camels_scorecard.sql").read_text(encoding="utf-8"))
 
 QUARTERS = [date(2024, 3, 31), date(2024, 6, 30), date(2024, 9, 30), date(2024, 12, 31)]
 
@@ -26,11 +27,15 @@ HEALTHY = {
     "noncurrent_loans_pct": 0.3, "past_due_30_89_pct": 0.3, "nco_rate_pct": 0.1, "acl_coverage_pct": 250.0,
     "roa_pct": 1.5, "efficiency_ratio_pct": 50.0,
     "liquid_assets_pct": 40.0, "uninsured_deposit_pct": 20.0, "loan_to_deposit_pct": 60.0,
+    "unrealized_loss_pct_cet1": 0.0, "econ_cet1_after_200bp": 12.0,
 }
+SENSITIVITY_METRICS = {"unrealized_loss_pct_cet1", "econ_cet1_after_200bp"}
 # Every liquidity metric in band 5
 WEAK_LIQUIDITY = {"liquid_assets_pct": 5.0, "uninsured_deposit_pct": 90.0, "loan_to_deposit_pct": 130.0}
 # Every earnings metric in band 5
 WEAK_EARNINGS = {"roa_pct": -1.0, "efficiency_ratio_pct": 110.0}
+# Every sensitivity metric in band 5
+WEAK_SENSITIVITY = {"unrealized_loss_pct_cet1": 80.0, "econ_cet1_after_200bp": 4.0}
 
 
 def run(banks: dict[int, list[dict]]) -> duckdb.DuckDBPyConnection:
@@ -42,14 +47,18 @@ def run(banks: dict[int, list[dict]]) -> duckdb.DuckDBPyConnection:
             for code, v in vals.items():
                 rows.append({"cert": cert, "report_date": q, "quarter_label": f"{q.year}Q{(q.month + 2) // 3}",
                              "merger_quarter": False, "metric_code": code, "metric_name": code, "value": v})
-    metrics = pd.DataFrame(rows)
+    df = pd.DataFrame(rows)
+    metrics = df[~df.metric_code.isin(SENSITIVITY_METRICS)]
+    sensitivity = df[df.metric_code.isin(SENSITIVITY_METRICS)]
     ref_bank = pd.DataFrame({"cert": list(banks), "short_name": [f"B{c}" for c in banks],
                              "bank_name": [f"Bank {c}" for c in banks], "peer_group": "Test",
                              "is_focus_bank": False})
     con = duckdb.connect()
     con.register("metrics_df", metrics)
+    con.register("sens_df", sensitivity)
     con.register("bank_df", ref_bank)
     con.execute("CREATE TABLE fct_metrics_long AS SELECT * FROM metrics_df")
+    con.execute("CREATE TABLE fct_sensitivity_metrics AS SELECT * FROM sens_df")
     con.execute("CREATE TABLE ref_bank AS SELECT * FROM bank_df")
     con.execute(SCORECARD_SQL)
     return con
@@ -85,7 +94,8 @@ def test_flow_metrics_use_trailing_four_quarter_average():
 
 
 def test_weakest_link_caps_composite_for_critical_liquidity():
-    # Composite score 0.3+0.3+0.2+0.2*5 = 1.8 -> average rating 2, but L = 5 forces at least 4
+    # Composite score .25 (C) + .25 (A) + .15 (E) + .20*5 (L) + .15 (S) = 1.8 -> average rating 2,
+    # but L = 5 forces at least 4
     con = run({1: [WEAK_LIQUIDITY]})
     score, avg_rating, rating, applied = con.execute("""
         SELECT composite_score, average_rating, composite_rating, weakest_link_applied
@@ -118,3 +128,19 @@ def test_bottom_decile_flag_fires_on_onset_only():
     flags = con.execute("""SELECT cert, component, quarter_label FROM fct_camels_watchlist
                            WHERE flag_id = 'EW4'""").fetchall()
     assert flags == [(3, "A", "2024Q2")]
+
+
+def test_weak_sensitivity_alone_does_not_cap_composite():
+    # .25 + .25 + .15 + .20 + .15*5 = 1.6 -> 2; S is outside the weakest-link rule
+    con = run({1: [WEAK_SENSITIVITY]})
+    s_rating, rating = con.execute("""SELECT s_rating, composite_rating FROM fct_camels_rating
+                                      WHERE report_date = '2024-03-31'""").fetchall()[0]
+    assert (s_rating, rating) == (5, 2)
+
+
+def test_svb_pattern_needs_both_rate_losses_and_uninsured_deposits():
+    # Bank 1: weak S only. Bank 2: weak S and 70% uninsured deposits (band 4). Only bank 2 is flagged.
+    con = run({1: [WEAK_SENSITIVITY], 2: [{**WEAK_SENSITIVITY, "uninsured_deposit_pct": 70.0}]})
+    flags = con.execute("""SELECT cert FROM fct_camels_watchlist
+                           WHERE flag_id = 'EW5' AND report_date = '2024-03-31'""").fetchall()
+    assert flags == [(2,)]

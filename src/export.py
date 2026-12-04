@@ -9,7 +9,9 @@ output/tableau/
   variance_analysis.csv      bank x quarter x line x QoQ/YoY, commentary -> Variance page
   exception_report.csv       failed / warning checks with triage status -> Exceptions page
   recon_rule_summary.csv     pass/fail counts per rule                  -> Exceptions page
-  camels_ratings.csv         bank x quarter: C/A/E/L + composite rating -> Credit page
+  stress_test.csv            bank x quarter x scenario: losses, capital -> Stress page
+  stress_exposures.csv       bank x quarter: unrealized losses, duration, CRE concentration
+  camels_ratings.csv         bank x quarter: C/A/E/L/S + composite      -> Credit page
   camels_metric_scores.csv   bank x quarter x metric: value, 1-5 score  -> Credit page drill-down
   camels_watchlist.csv       early-warning flags                        -> Credit page
 
@@ -42,6 +44,23 @@ EXPORTS = {
         ORDER BY report_date, short_name, comparison, sort_order""",
     "exception_report": "SELECT * FROM exception_report ORDER BY exception_id",
     "recon_rule_summary": "SELECT * FROM recon_rule_summary ORDER BY rule_id",
+    "stress_test": """
+        SELECT b.short_name, b.peer_group, t.*
+        FROM fct_stress_test t JOIN ref_bank b USING (cert)
+        ORDER BY t.report_date, t.scenario_id, b.short_name""",
+    "stress_exposures": """
+        SELECT b.short_name, b.peer_group, b.aoci_in_cet1, p.cert, p.report_date, p.quarter_label,
+               p.debt_securities / 1e3 AS debt_securities_mm,
+               p.afs_fair_value / 1e3 AS afs_fair_value_mm, p.htm_amortized_cost / 1e3 AS htm_amortized_cost_mm,
+               p.afs_unrealized / 1e3 AS afs_unrealized_mm, p.htm_unrealized / 1e3 AS htm_unrealized_mm,
+               p.unrealized_loss_pct_cet1, p.model_duration, p.calibration_factor, p.effective_duration,
+               p.long_dated_share,
+               c.investor_cre / 1e3 AS investor_cre_mm, c.investor_cre_pct_capital,
+               c.construction_pct_capital, c.investor_cre_growth_36m_pct
+        FROM fct_securities_position p
+        JOIN fct_cre_concentration c USING (cert, report_date)
+        JOIN ref_bank b USING (cert)
+        ORDER BY p.report_date, b.short_name""",
     "camels_ratings": "SELECT * FROM fct_camels_rating ORDER BY report_date, composite_score, short_name",
     "camels_metric_scores": """
         SELECT b.short_name, s.cert, s.report_date, s.quarter_label, s.component, s.metric_code,
@@ -49,7 +68,8 @@ EXPORTS = {
                s.band_1, s.band_2, s.band_3, s.band_4, s.score
         FROM fct_camels_metric_score s JOIN ref_bank b USING (cert)
         ORDER BY s.report_date, b.short_name, s.component, s.metric_code""",
-    "camels_watchlist": "SELECT * FROM fct_camels_watchlist ORDER BY report_date, short_name, flag_id",
+    "camels_watchlist": """SELECT * FROM fct_camels_watchlist
+                          ORDER BY report_date, short_name, flag_id, component, detail""",
 }
 
 
@@ -110,17 +130,48 @@ def write_summary(con, counts: dict) -> None:
     open_exc = con.sql("""
         SELECT rule_id, short_name, quarter_label, severity, detail
         FROM exception_report WHERE resolution_status LIKE 'Open%' AND rule_id <> 'RS01'
-        ORDER BY report_date""").df()
+        ORDER BY report_date, rule_id, short_name, detail""").df()
     rs01 = con.sql("""
         SELECT short_name, count(*) AS quarters_flagged, min(quarter_label) AS first_q, max(quarter_label) AS last_q
-        FROM exception_report WHERE rule_id = 'RS01' GROUP BY 1 ORDER BY 2 DESC""").df()
+        FROM exception_report WHERE rule_id = 'RS01' GROUP BY 1 ORDER BY 2 DESC, 1""").df()
     score = con.sql("""
         SELECT category, metric_name,
                round(value, 2) AS jpm, round(peer_median, 2) AS peer_median,
                peer_rank || ' / ' || peer_count AS rank, peer_percentile AS percentile, standing
         FROM fct_focus_scorecard""").df()
+    calib = con.sql("SELECT * FROM ref_duration_calibration").df()
+    calib_banks = con.sql("""
+        SELECT b.short_name, round(c.model_duration_start, 2) AS modeled_duration,
+               round(c.implied_duration, 2) AS implied_duration,
+               round(c.implied_duration / c.model_duration_start, 2) AS ratio,
+               round(100 * c.htm_growth_share, 0) AS htm_growth_pct_of_debt, c.used_in_calibration
+        FROM fct_duration_calibration c JOIN ref_bank b USING (cert)
+        ORDER BY ratio, b.short_name""").df()
+    stress_latest = con.sql("""
+        SELECT b.short_name,
+               round(p.unrealized_loss_pct_cet1, 1) AS unrealized_loss_pct_cet1,
+               round(max(t.cet1_ratio_start), 1) AS cet1,
+               round(max(t.cet1_ratio_post_regulatory) FILTER (WHERE t.scenario_id = 'RATE_200'), 1) AS reg_after_200bp,
+               round(max(t.cet1_ratio_economic_start), 1) AS economic_cet1,
+               round(max(t.cet1_ratio_post_economic) FILTER (WHERE t.scenario_id = 'RATE_200'), 1) AS econ_after_200bp,
+               round(max(t.cet1_ratio_post_regulatory) FILTER (WHERE t.scenario_id = 'CRE_SEV'), 1) AS after_severe_cre,
+               round(max(t.ppnr_quarters) FILTER (WHERE t.scenario_id = 'CRE_SEV'), 1) AS cre_loss_in_ppnr_qtrs,
+               round(c.investor_cre_pct_capital, 0) AS investor_cre_pct_capital
+        FROM fct_stress_test t
+        JOIN fct_securities_position p USING (cert, report_date)
+        JOIN fct_cre_concentration c USING (cert, report_date)
+        JOIN ref_bank b USING (cert)
+        WHERE t.report_date = (SELECT max(report_date) FROM fct_stress_test)
+        GROUP BY b.short_name, p.unrealized_loss_pct_cet1, c.investor_cre_pct_capital
+        ORDER BY econ_after_200bp, b.short_name""").df()
+    breaches = con.sql("""
+        SELECT scenario_id, any_value(scenario_name) AS scenario,
+               count(*) FILTER (WHERE breach_regulatory) AS bank_quarters_below_well_cap_regulatory,
+               count(*) FILTER (WHERE breach_economic)   AS bank_quarters_below_6_5_economic,
+               count(DISTINCT cert) FILTER (WHERE breach_economic) AS banks_economic
+        FROM fct_stress_test GROUP BY 1 ORDER BY 1""").df()
     camels_latest = con.sql("""
-        SELECT short_name, c_rating AS C, a_rating AS A, e_rating AS E, l_rating AS L,
+        SELECT short_name, c_rating AS C, a_rating AS A, e_rating AS E, l_rating AS L, s_rating AS S,
                composite_score, composite_rating, weakest_component, composite_peer_percentile,
                migration_qoq
         FROM fct_camels_rating
@@ -134,8 +185,8 @@ def write_summary(con, counts: dict) -> None:
         FROM fct_camels_watchlist GROUP BY ALL ORDER BY flag_id""").df()
     watch_key = con.sql("""
         SELECT short_name, quarter_label, flag_id, detail
-        FROM fct_camels_watchlist WHERE flag_id IN ('EW1', 'EW2', 'EW3')
-        ORDER BY report_date, short_name, flag_id""").df()
+        FROM fct_camels_watchlist WHERE flag_id IN ('EW1', 'EW2', 'EW5')
+        ORDER BY report_date, short_name, flag_id, detail""").df()
     focus_var = con.sql("""
         SELECT quarter_label, commentary FROM fct_variance_report
         WHERE cert = 628 AND comparison = 'QoQ' AND is_material AND parent_code IS NULL
@@ -191,10 +242,29 @@ def write_summary(con, counts: dict) -> None:
         "",
         md_table(score),
         "",
+        "## Stress test",
+        "",
+        "### Duration calibration (2021Q4 -> 2022Q4, 5-year Treasury +2.73pp)",
+        "",
+        md_table(calib),
+        "",
+        md_table(calib_banks),
+        "",
+        f"### Results - {q_last}",
+        "",
+        "CET1 ratios in %. Regulatory view: AFS losses count only where AOCI is in CET1. "
+        "Economic view: all unrealized securities losses count.",
+        "",
+        md_table(stress_latest),
+        "",
+        "### Bank-quarters below the line after stress, all quarters",
+        "",
+        md_table(breaches),
+        "",
         "## CAMELS-style scorecard",
         "",
-        "Ratings 1 (strong) to 5 (critical). C, A, E, L scored on absolute bands "
-        "(`ref_camels_metric`); M not rated; S pending the stress test.",
+        "Ratings 1 (strong) to 5 (critical). C, A, E, L, S scored on absolute bands "
+        "(`ref_camels_metric`); M not rated.",
         "",
         f"### Ratings - {q_last}",
         "",
@@ -208,7 +278,7 @@ def write_summary(con, counts: dict) -> None:
         "",
         md_table(watch_counts),
         "",
-        "Downgrades into 3+ (EW1), deteriorating trends (EW2) and weak components (EW3):",
+        "Downgrades into 3+ (EW1), deteriorating trends (EW2) and the SVB pattern (EW5):",
         "",
         md_table(watch_key),
         "",

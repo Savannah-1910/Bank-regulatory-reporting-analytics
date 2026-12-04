@@ -7,14 +7,15 @@ An end-to-end version of what a bank's **Controller / Regulatory Reporting** tea
 3. **Compute** capital, profitability, asset-quality and liquidity metrics
 4. **Run variance (flux) analysis**: QoQ and YoY movement on every line item, materiality flags, and a one-sentence, driver-based explanation for each material move
 5. **Benchmark** JPMorgan Chase Bank, N.A. against its peers, with extracts for a Tableau dashboard
-6. **Rate credit risk** with a CAMELS-style scorecard: a 1–5 rating per component and a composite for every bank and quarter, rating migration, and an early-warning watchlist
+6. **Stress-test** capital against an interest-rate shock and commercial real estate (CRE) losses, with the securities duration calibrated to what the 2022 rate rise actually did
+7. **Rate credit risk** with a CAMELS-style scorecard: a 1–5 rating per component and a composite for every bank and quarter, rating migration, and an early-warning watchlist
 
 | | |
 |---|---|
 | **Source** | [FDIC BankFind Suite API](https://banks.data.fdic.gov/docs/): Call Report (FFIEC 031/041) financials, institution data and structure-change history |
 | **Scope** | Top 20 U.S. insured banks by total assets (as of 2026Q2), **34 quarters** (2018Q1–2026Q2), with 2017 as the YoY base |
 | **Stack** | Python (requests, pandas), DuckDB SQL, Tableau Public |
-| **Scale** | 680 bank-quarter filings × 97 fields ≈ 66K data points; 32 check rules → 25K rule evaluations; 92K variances computed |
+| **Scale** | 680 bank-quarter filings × 117 fields ≈ 79K data points; 34 check rules → 26.5K rule evaluations; 92K variances computed; 6 stress scenarios × 680 filings |
 
 > Run numbers come from [`output/pipeline_summary.md`](output/pipeline_summary.md), which is regenerated on every run.
 
@@ -24,19 +25,20 @@ An end-to-end version of what a bank's **Controller / Regulatory Reporting** tea
 
 ```
 FDIC BankFind API
-   │  src/extract.py      top-20 universe, 38 quarters x 97 fields, institution info, merger history
+   │  src/extract.py      top-20 universe, 38 quarters x 117 fields, institution info, merger history
    ▼
 data/raw/*.json           raw snapshot (audit trail, lets the pipeline re-run offline)
    │  src/load.py         typed tables + data dictionary (docs/data_dictionary.*)
    ▼
 DuckDB  data/bank_reporting.duckdb
    │  sql/01_staging.sql               wide + long staging, YTD -> quarterly de-cumulation
-   │  sql/02_reconciliation_checks.sql 32 rules -> recon_results, exception_report
+   │  sql/02_reconciliation_checks.sql 34 rules -> recon_results, exception_report
    │  sql/03_metrics.sql               22 metrics per bank-quarter
    │  sql/04_variance.sql              68 line items x QoQ/YoY, materiality flags
    │  src/variance_commentary.py       driver-based commentary for material moves
    │  sql/05_peer_benchmark.sql        rank / percentile vs peers, JPM scorecard
-   │  sql/06_camels_scorecard.sql      C/A/E/L ratings, composite, migration, watchlist
+   │  sql/06_stress_test.sql           rate shock + CRE losses -> post-stress capital
+   │  sql/07_camels_scorecard.sql      C/A/E/L/S ratings, composite, migration, watchlist
    ▼
 output/tableau/*.csv  ──►  Tableau Public dashboard (Overview · Variance · Exceptions)
 ```
@@ -45,7 +47,7 @@ output/tableau/*.csv  ──►  Tableau Public dashboard (Overview · Variance 
 pip install -r requirements.txt
 python run_pipeline.py                 # pull from the API and rebuild everything (~25s)
 python run_pipeline.py --skip-extract  # rebuild from data/raw without network
-python -m pytest tests                 # unit tests: commentary generator, scorecard rules
+python -m pytest tests                 # unit tests: commentary generator, stress test, scorecard
 ```
 
 ---
@@ -59,11 +61,11 @@ python -m pytest tests                 # unit tests: commentary generator, score
 
 ## 2. Reconciliation & data integrity
 
-32 rules in [`sql/02_reconciliation_checks.sql`](sql/02_reconciliation_checks.sql), in 5 types:
+34 rules in [`sql/02_reconciliation_checks.sql`](sql/02_reconciliation_checks.sql), in 5 types:
 
 | Type | Rules | Example |
 |---|---|---|
-| **Identity**: a total must equal the sum of its parts (±$5K rounding) | BS01–05, LN01–05, DP01–02, IS01–04 | `ASSET = LIAB + EQTOT`; `LNLSGR = Σ loan categories − unearned income`; `SC = HTM + AFS + equity securities − HTM allowance` |
+| **Identity**: a total must equal the sum of its parts (±$5K rounding) | BS01–06, LN01–06, DP01–02, IS01–04 | `ASSET = LIAB + EQTOT`; `LNLSGR = Σ loan categories − unearned income`; `SC = HTM + AFS + equity securities − HTM allowance`; debt securities = Σ 14 maturity buckets |
 | **Ratio recompute**: FDIC's ratio vs our rebuild from components | RT01–04 | `CET1 ratio = CET1 capital / RWA` |
 | **Cross-period control** | XP01–02 | our YTD de-cumulation = FDIC quarterly; no missing quarters |
 | **Data quality / reasonableness** | DQ01–02, RS01–04 | required fields present, no negative balances, total assets moving more than 20% QoQ |
@@ -107,33 +109,57 @@ Flow ratios use the **single quarter, annualized**, over a 2-point average balan
 Tableau Public dashboard: **[JPM Peer Benchmark](https://public.tableau.com/app/profile/savannah.bai/viz/JPMPeerBenchmark/Overview)**. Build steps are in [`docs/tableau_guide.md`](docs/tableau_guide.md).
 
 
-## 6. CAMELS-style credit scorecard
+## 6. Stress test
 
-[`sql/06_camels_scorecard.sql`](sql/06_camels_scorecard.sql) rates every bank and quarter on the CAMELS scale (1 = strong, 5 = critical).
+[`sql/06_stress_test.sql`](sql/06_stress_test.sql) runs six scenarios on every bank and quarter: rates +100 / +200 / +300bp, moderate and severe CRE losses, and +200bp combined with severe CRE.
+
+**Interest-rate shock on the securities book.** The Call Report gives three things that make this data-driven rather than assumed:
+- AFS securities at amortized cost (`SCAA`) and HTM securities at fair value (`SCHF`), so the unrealized loss already in the book is reported, not estimated.
+- Debt securities in 14 remaining-maturity buckets (RC-B Memorandum 2), split into non-mortgage, MBS pass-throughs and CMOs. Each bucket gets a duration (`ref_stress_duration`), and the bank's portfolio duration is the weighted average. Check BS06 confirms the buckets tie to total debt securities on every filing.
+- A real shock to calibrate against. From 2021Q4 to 2022Q4 the 5-year Treasury yield rose 2.73pp. The duration implied by each bank's actual loss was a median **0.78×** the bucket model: MBS prepay and banks hedge, so maturity overstates duration. The model is scaled by that factor. Banks whose HTM book grew by more than 20% of debt securities are left out of the median, because moving securities from AFS to HTM resets their cost and hides part of the loss (PNC +71%, Schwab +44%).
+
+Two capital views:
+- **Regulatory**: AFS losses reduce CET1 only at Category I–II banks, which must include AOCI (`AOCI_IN_CET1` in `src/config.py`). HTM losses never do.
+- **Economic**: every unrealized loss counts, existing and shocked. This is the question SVB raised: what is the capital worth if the bank has to sell?
+
+**CRE losses** by type (`ref_stress_cre_loss`): severe = 15% construction, 12% investor nonfarm nonresidential, 6% multifamily, 4% owner-occupied. The script also computes CRE concentration against total capital, the 300% / 100% tests in the 2006 interagency guidance.
+
+Losses hit CET1 at once after a 21% tax rate, with RWA held constant; `ppnr_quarters` shows how many quarters of pre-provision earnings each loss equals. Loans, deposits and hedges are not repriced: the Call Report has no repricing data for them, so net interest income sensitivity is out of scope.
+
+What it shows (2026Q2):
+- **Rate risk is the live exposure.** Bank of America reports 12.1% CET1, but recognizing the unrealized losses on its securities brings that to 7.9%, and +200bp takes it to 4.9%. Under the regulatory view, the binding constraint is BNY's Tier 1 leverage: it includes AOCI and starts at 6.2%, so +200bp takes it below 5%. That is the case in 10 quarters since 2020.
+- **CRE is an earnings problem for these banks, not a capital one.** The most concentrated, Citizens, holds investor CRE of 95% of total capital, a third of the 300% guidance line. Severe CRE losses cost at most 1.4pp of CET1 (First Citizens), or up to 4.3 quarters of pre-provision earnings (BMO).
+
+## 7. CAMELS-style credit scorecard
+
+[`sql/07_camels_scorecard.sql`](sql/07_camels_scorecard.sql) rates every bank and quarter on the CAMELS scale (1 = strong, 5 = critical).
 
 | Component | Weight | Metrics (band cut-offs in `ref_camels_metric`) |
 |---|---|---|
-| **C** Capital | 30% | CET1, Tier 1 leverage, total risk-based ratio. Below the PCA well-capitalized line (6.5% / 5% / 10%) scores 5 |
-| **A** Asset quality | 30% | Noncurrent loans, 30–89 DPD, net charge-off rate (trailing 4Q), reserve coverage |
-| **E** Earnings | 20% | ROA (trailing 4Q, double weight), efficiency ratio (trailing 4Q) |
+| **C** Capital | 25% | CET1, Tier 1 leverage, total risk-based ratio. Below the PCA well-capitalized line (6.5% / 5% / 10%) scores 5 |
+| **A** Asset quality | 25% | Noncurrent loans, 30–89 DPD, net charge-off rate (trailing 4Q), reserve coverage |
+| **E** Earnings | 15% | ROA (trailing 4Q, double weight), efficiency ratio (trailing 4Q) |
 | **L** Liquidity | 20% | Liquid assets / assets, uninsured deposit share, loan-to-deposit |
+| **S** Sensitivity | 15% | Unrealized securities losses / CET1; economic CET1 left after +200bp (from the stress test) |
 | **M** Management | – | Not rated: it needs examiner judgment on governance and controls that public filings do not show |
-| **S** Sensitivity | – | Pending: to be scored from the interest-rate shock in the stress test |
 
 Rules:
 
 - **Absolute bands, not peer percentiles.** A percentile always puts two of twenty banks in the bottom decile, even when all are healthy, and calls a bank "fine" when the whole sector deteriorates. The peer percentile is kept next to each rating as context.
 - **Flow metrics use a trailing 4-quarter average**, so a single quarter (a securities gain, a merger quarter) does not swing the rating.
-- **Weakest link:** the composite can be at most one notch better than the worst of C, A and L. Earnings is left out of this rule because capital absorbs an earnings hit. Truist's non-cash goodwill impairment in 2023Q4 took its trailing ROA to −0.15% (E = 5) while CET1 stayed at 11.7%; with E in the rule, Truist would have been rated 4.
-- **Watchlist** (`fct_camels_watchlist`): EW1 composite downgraded into 3 or worse; EW2 composite score up ≥ 0.5 over 4 quarters; EW3 a component rated 4–5; EW4 a component rated 3+ in the bottom peer decile for two quarters, flagged once when it starts.
+- **S is scored on capital left, not capital lost.** A securities-heavy bank with low risk weights shows a large drop in ratio points (Schwab 2026Q2: −9.2pp under +200bp) but may still hold plenty (10.4% after).
+- **Weakest link:** the composite can be at most one notch better than the worst of C, A and L. Earnings is left out of this rule because capital absorbs an earnings hit. Truist's non-cash goodwill impairment in 2023Q4 took its trailing ROA to −0.15% (E = 5) while CET1 stayed at 11.7%; with E in the rule, Truist would have been rated 4. S is left out too: an unrealized loss becomes real only in a forced sale, which is a liquidity question, so the combination gets its own flag (EW5).
+- **Watchlist** (`fct_camels_watchlist`): EW1 composite downgraded into 3 or worse; EW2 composite score up ≥ 0.5 over 4 quarters; EW3 a component rated 4–5; EW4 a component rated 3+ in the bottom peer decile for two quarters, flagged once when it starts; EW5 the SVB pattern, S rated 4+ while uninsured deposits exceed 60%.
 
-What it shows: the 20 largest banks sit at composite 1–2 in 675 of 680 bank-quarters. The exceptions are Citizens in 2020Q1–Q4 (liquidity: loan-to-deposit 95%, liquid assets 17% of total assets) and BMO in 2023Q3, after it absorbed Bank of the West (trailing ROA −0.07%, efficiency ratio 87%). This is survivorship: the universe is the 20 largest banks *today*, so the banks that failed in 2023 are not in it. The scorecard's real test is a backtest on SVB, Signature and First Republic, which is the next step.
+What it shows: the 20 largest banks sit at composite 1–2 in 671 of 680 bank-quarters. The 3s are Citizens in 2020Q1 (liquidity: loan-to-deposit 95%, liquid assets 17% of total assets), Truist and BNY in 2022–2023Q1 as rates rose (S rated 4–5), and BMO in 2023Q3 and Truist in 2023Q4–2024Q1 on earnings. EW5 fires only for BNY and State Street in 2022–2024: unrealized losses of 35–71% of CET1 with over 90% of deposits uninsured. Custody deposits are mostly operational and stickier than SVB's venture deposits, so the flag says where to look, not that a run is likely.
+
+This is survivorship: the universe is the 20 largest banks *today*, so the banks that failed in 2023 are not in it. The scorecard's real test is a backtest on SVB, Signature and First Republic, which is the next step.
 
 ---
 
 ## Key findings
 
-**1. The filings tie out, once two reporting rules are applied.** 28 of the 32 checks pass on all 680 filings. Two identities only tied after reading the reporting instructions: loan categories are reported gross of unearned income while total loans are net of it (summing the categories alone breaks on 96 of 760 filings), and total securities include equity securities at fair value (ASU 2016-01), net of the HTM allowance (CECL). All 41 YTD de-cumulation breaks (XP01) fall in quarters where a bank merged in another charter, and each is matched to an FDIC structure event. The 67 deposit-insurance warnings (RS01, mostly HBAN and FITB before 2023) are still open.
+**1. The filings tie out, once two reporting rules are applied.** 30 of the 34 checks pass on all 680 filings. Two identities only tied after reading the reporting instructions: loan categories are reported gross of unearned income while total loans are net of it (summing the categories alone breaks on 96 of 760 filings), and total securities include equity securities at fair value (ASU 2016-01), net of the HTM allowance (CECL). All 41 YTD de-cumulation breaks (XP01) fall in quarters where a bank merged in another charter, and each is matched to an FDIC structure event. The 67 deposit-insurance warnings (RS01, mostly HBAN and FITB before 2023) are still open.
 
 **2. March 2020 shows up as a flight to cash at custody banks and brokers.** In 2020Q1 total assets jumped 48% at State Street, 24–25% at BNY and Schwab, and 22–28% at the two Morgan Stanley banks, the largest QoQ moves in the data. Deposit inflows account for most of it (BNY: deposits +$74B vs. assets +$76B; Schwab: +$46B vs. +$54B; State Street: +$76B vs. +$117B). State Street gave back 23% of its assets in 2020Q2. The extra assets also diluted leverage: Schwab's Tier 1 leverage ratio fell from 6.9% to 5.5% by 2020Q4, within 1pp of the 5% well-capitalized line.
 
@@ -151,13 +177,14 @@ What it shows: the 20 largest banks sit at composite 1–2 in 675 of 680 bank-qu
 - Average-balance ratios use 2 points (this and prior quarter end); FDIC's YTD ratios use more. The difference is small; both are stored.
 - In merger quarters, YTD-derived lines without an FDIC quarterly equivalent (e.g. interest income, taxes) are not comparable. Those rows carry the merger in `structure_events`.
 - Fields first reported in 2018 (e.g. equity securities under ASU 2016-01) have no 2017 base, so 2018 YoY roll-ups for those parents are incomplete.
+- The stress test shocks the securities book only. Deposit repricing, loan repricing and hedges are not in the Call Report, so the effect of rates on net interest income is not modeled, and hedged AFS positions overstate the loss. The 0.78 duration calibration absorbs part of this on average, not bank by bank. CRE loss rates are assumptions, not estimates from the data.
 
 ## Repository layout
 
 ```
 run_pipeline.py            orchestrates all steps
 src/                       config, extract, load, run_sql, variance_commentary, export
-sql/                       01_staging → 06_camels_scorecard (numbered, run in order)
+sql/                       01_staging → 07_camels_scorecard (numbered, run in order)
 docs/                      data dictionary (.md/.csv), Tableau build guide
 data/raw/                  raw API snapshot (JSON) + FDIC field definitions
 output/tableau/            Tableau extracts (CSV)

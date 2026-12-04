@@ -12,8 +12,8 @@ import duckdb
 import pandas as pd
 import yaml
 
-from config import (BANK_LABELS, DB_PATH, DOCS_DIR, FIELDS, FOCUS_CERT,
-                    RAW_DIR)
+from config import (AOCI_IN_CET1, BANK_LABELS, DB_PATH, DOCS_DIR, FIELDS,
+                    FOCUS_CERT, RAW_DIR)
 
 
 def load_financials(con: duckdb.DuckDBPyConnection) -> int:
@@ -39,13 +39,19 @@ def load_banks(con: duckdb.DuckDBPyConnection) -> int:
     banks["peer_group"] = banks["CERT"].map(lambda c: BANK_LABELS.get(c, (None, "Other"))[1])
     banks["short_name"] = banks["short_name"].fillna(banks["NAMEFULL"].str.split().str[0])
     banks["is_focus_bank"] = banks["CERT"] == FOCUS_CERT
+    banks["aoci_in_cet1"] = banks["CERT"].isin(AOCI_IN_CET1)
     ref_bank = banks.rename(columns={
         "CERT": "cert", "NAMEFULL": "bank_name", "ASSET_RANK": "asset_rank",
         "CITY": "hq_city", "STALP": "hq_state", "NAMEHCR": "holding_company",
         "BKCLASS": "charter_class", "REGAGNT": "primary_regulator",
     })[["cert", "bank_name", "short_name", "peer_group", "asset_rank", "hq_city",
-        "hq_state", "holding_company", "charter_class", "primary_regulator", "is_focus_bank"]]
-    con.execute("CREATE OR REPLACE TABLE ref_bank AS SELECT * FROM ref_bank")
+        "hq_state", "holding_company", "charter_class", "primary_regulator", "is_focus_bank",
+        "aoci_in_cet1"]]
+    # Register under a different name: "SELECT * FROM ref_bank" would resolve to the
+    # existing ref_bank table before the DataFrame, and the table would never refresh.
+    con.register("ref_bank_df", ref_bank)
+    con.execute("CREATE OR REPLACE TABLE ref_bank AS SELECT * FROM ref_bank_df")
+    con.unregister("ref_bank_df")
     return len(ref_bank)
 
 
