@@ -24,6 +24,9 @@ def render(sql: str) -> str:
 def run_scripts(prefixes: list[str] | None = None) -> None:
     scripts = sorted(SQL_DIR.glob("[0-9][0-9]_*.sql"))
     if prefixes:
+        missing = set(prefixes) - {s.name[:2] for s in scripts}
+        if missing:
+            raise FileNotFoundError(f"no SQL script for prefix(es) {sorted(missing)} in {SQL_DIR}")
         scripts = [s for s in scripts if s.name[:2] in prefixes]
     with duckdb.connect(str(DB_PATH)) as con:
         for path in scripts:

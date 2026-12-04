@@ -4,6 +4,7 @@ BS02,Total assets = sum of asset lines,Balance sheet identity,identity,ASSET = C
 BS03,Total liabilities = sum of liability lines,Balance sheet identity,identity,LIAB = DEP + FREPP + TRADEL + OTHBRF + SUBND + ALLOTHL,680,680,0,0,100.0
 BS04,Total equity = bank equity + minority interest,Balance sheet identity,identity,EQTOT = EQ + EQCONSUB,680,680,0,0,100.0
 BS05,Securities = HTM + AFS + equity sec - HTM ACL,Balance sheet identity,identity,SC = SCHA + SCAF + SCEQFV - SCHTMRES,680,680,0,0,100.0
+BS06,Debt securities = sum of maturity buckets,Balance sheet identity,identity,SCRDEBT = non-mortgage (6 buckets) + MBS pass-through (6) + other MBS (2),680,680,0,0,100.0
 DP01,Total deposits = domestic + foreign,Deposit identity,identity,DEP = DEPDOM + DEPFOR,680,680,0,0,100.0
 DP02,Domestic deposits = interest + noninterest bearing,Deposit identity,identity,DEPDOM = DEPIDOM + DEPNIDOM,680,680,0,0,100.0
 DQ01,Required fields populated,Completeness,quality,"Key balance sheet, income and capital fields are not NULL",680,680,0,0,100.0
@@ -17,6 +18,7 @@ LN02,Gross loans = sum of loan categories - unearned,Loan identity,identity,LNLS
 LN03,RE loans = domestic + foreign,Loan identity,identity,LNRE = LNREDOM + LNREFOR,680,680,0,0,100.0
 LN04,Domestic RE loans = sum of property types,Loan identity,identity,LNREDOM = LNRECONS + LNREAG + LNRERES + LNREMULT + LNRENRES,680,680,0,0,100.0
 LN05,Consumer loans = sum of consumer products,Loan identity,identity,LNCON = LNCRCD + LNAUTO + LNCONRP + LNCONOTH,680,680,0,0,100.0
+LN06,Nonfarm nonres CRE = owner-occupied + other,Loan identity,identity,LNRENRES = LNRENROW + LNRENROT,680,680,0,0,100.0
 RG01,Tier 1 leverage >= 5% (well capitalized),Regulatory threshold,threshold,RBC1AAJ >= 5.0; WARN if < 6.0,680,672,8,0,98.82
 RG02,CET1 ratio >= 6.5% (well capitalized),Regulatory threshold,threshold,IDT1CER >= 6.5; WARN if < 7.5,680,680,0,0,100.0
 RG03,Tier 1 RBC ratio >= 8% (well capitalized),Regulatory threshold,threshold,IDT1RWAJR >= 8.0; WARN if < 9.0,680,680,0,0,100.0

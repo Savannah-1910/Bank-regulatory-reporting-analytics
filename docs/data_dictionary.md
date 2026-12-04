@@ -2,7 +2,7 @@
 
 Source: FDIC BankFind Suite API (`/financials`). Dollar amounts are in **USD thousands** as published by FDIC.
 
-97 fields extracted. `period_type` matters: income-statement fields in the Call Report are **year-to-date**, so they must be de-cumulated before any quarter-over-quarter comparison.
+117 fields extracted. `period_type` matters: income-statement fields in the Call Report are **year-to-date**, so they must be de-cumulated before any quarter-over-quarter comparison.
 
 ## Balance Sheet
 
@@ -16,6 +16,24 @@ Source: FDIC BankFind Suite API (`/financials`). Dollar amounts are in **USD tho
 | `SCAF` | Available-for-sale securities | Assets | point_in_time | SECURITIES-AF |
 | `SCEQFV` | Equity securities w/ readily determinable fair value | Assets | point_in_time | EQ SEC READILY DET FV |
 | `SCHTMRES` | Allowance for credit losses on HTM securities | Assets | point_in_time | LESS ALLOW FOR CREDIT LOSSES ON HELD TO MATURITY DEBT SECURITIES |
+| `SCAA` | AFS securities at amortized cost | Securities Detail | point_in_time | TOTAL AVAILABLE-FOR-SALE AT AMORTIZED COST SECURITIES ON A CONSOLIDATED BASIS |
+| `SCHF` | HTM securities at fair value | Securities Detail | point_in_time | TOTAL HELD-TO-MATURITY AT FAIR VALUE SECURITIES ON A CONSOLIDATED BASIS |
+| `SCRDEBT` | Debt securities (HTM + AFS) | Securities Detail | point_in_time | DEBT SECURITIES |
+| `SCMTGBK` | Mortgage-backed securities | Securities Detail | point_in_time | MORTGAGE BACKED SECURITIES |
+| `SCNM3LES` | Non-mortgage debt securities - 3 months or less | Securities Maturity | point_in_time | NONMTG DEBT SEC*3 MONS OR LESS |
+| `SCNM3T12` | Non-mortgage debt securities - 3 to 12 months | Securities Maturity | point_in_time | NONMTG DEBT SEC * 3-12 MONTHS |
+| `SCNM1T3` | Non-mortgage debt securities - 1 to 3 years | Securities Maturity | point_in_time | NONMTG DEBT SEC * 1-3 YEARS |
+| `SCNM3T5` | Non-mortgage debt securities - 3 to 5 years | Securities Maturity | point_in_time | NONMTG DEBT SEC * 3-5 YEARS |
+| `SCNM5T15` | Non-mortgage debt securities - 5 to 15 years | Securities Maturity | point_in_time | NONMTG DEBT SEC * 5-15 YEARS |
+| `SCNMOV15` | Non-mortgage debt securities - over 15 years | Securities Maturity | point_in_time | NONMTG DEBT SEC * OVER 15 YEARS |
+| `SCPT3LES` | MBS pass-throughs - 3 months or less | Securities Maturity | point_in_time | MTG PASS-THRU SEC*3 MON OR LESS |
+| `SCPT3T12` | MBS pass-throughs - 3 to 12 months | Securities Maturity | point_in_time | MTG PASS-THRU SEC * 3-12 MONTHS |
+| `SCPT1T3` | MBS pass-throughs - 1 to 3 years | Securities Maturity | point_in_time | MTG PASS-THRU SEC * 1-3 YEARS |
+| `SCPT3T5` | MBS pass-throughs - 3 to 5 years | Securities Maturity | point_in_time | MTG PASS-THRU SEC * 3-5 YEARS |
+| `SCPT5T15` | MBS pass-throughs - 5 to 15 years | Securities Maturity | point_in_time | MTG PASS-THRU SEC * 5-15 YEARS |
+| `SCPTOV15` | MBS pass-throughs - over 15 years | Securities Maturity | point_in_time | MTG PASS-THRU SEC * OVER 15 YRS |
+| `SCO3YLES` | Other MBS (CMOs) - 3 years or less | Securities Maturity | point_in_time | OTH MORTGAGE SEC * 3 YR OR LESS |
+| `SCOOV3Y` | Other MBS (CMOs) - over 3 years | Securities Maturity | point_in_time | OTH MORTGAGE SEC * OVER 3 YRS |
 | `TRADE` | Trading assets | Assets | point_in_time | TRADING ACCOUNTS |
 | `LNLSGR` | Gross loans & leases | Loans | point_in_time | LOANS AND LEASES-TOTAL |
 | `UNINC` | Unearned income | Loans | point_in_time | UNEARNED INCOME |
@@ -35,6 +53,8 @@ Source: FDIC BankFind Suite API (`/financials`). Dollar amounts are in **USD tho
 | `LNRERES` | 1-4 family residential mortgages | Loans | point_in_time | RE 1-4 FAMILY |
 | `LNREMULT` | Multifamily loans | Loans | point_in_time | RE MULTIFAMILY |
 | `LNRENRES` | Non-farm non-residential CRE loans | Loans | point_in_time | RE NONFARM NONRESIDENTIAL PROP |
+| `LNRENROW` | Non-farm non-residential CRE - owner-occupied | Loans | point_in_time | OWNER-OCC NONFARM NONRES RE LNS |
+| `LNRENROT` | Non-farm non-residential CRE - other (investor) | Loans | point_in_time | OTHER NONFARM NONRES RE LNS |
 | `LNCI` | C&I loans | Loans | point_in_time | C&I LOANS |
 | `LNCON` | Consumer loans | Loans | point_in_time | CONSUMER LOANS |
 | `LNCRCD` | Credit card loans | Loans | point_in_time | CONSUMER LOANS-CREDIT CARD PLAN |

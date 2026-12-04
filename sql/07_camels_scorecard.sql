@@ -1,5 +1,5 @@
 -- =============================================================================
--- 06_camels_scorecard.sql
+-- 07_camels_scorecard.sql
 -- CAMELS-style credit scorecard: a 1-5 rating per component and a composite,
 -- for every bank and quarter, plus rating migration and an early-warning list.
 --
@@ -31,17 +31,20 @@
 --     an earnings hit is absorbed by capital, and one-offs (Truist's non-cash
 --     goodwill impairment in 2023Q4) would otherwise drive the composite to 4
 --     with CET1 untouched. A weak E still shows up in the watchlist (EW3).
+--     S is left out for a similar reason: unrealized securities losses become
+--     real only if the bank has to sell, which is a liquidity question. The
+--     combination is flagged on its own (EW5).
 -- =============================================================================
 
 CREATE OR REPLACE TABLE ref_camels_component AS
 SELECT * FROM (VALUES
  -- code  name                         weight  in_composite  weakest_link  status
- ('C',   'Capital adequacy',            0.30,  TRUE,  TRUE,  'Scored'),
- ('A',   'Asset quality',               0.30,  TRUE,  TRUE,  'Scored'),
+ ('C',   'Capital adequacy',            0.25,  TRUE,  TRUE,  'Scored'),
+ ('A',   'Asset quality',               0.25,  TRUE,  TRUE,  'Scored'),
  ('M',   'Management',                  0.00,  FALSE, FALSE, 'Not rated: needs examiner judgment (governance, risk management, internal controls) that public filings do not show'),
- ('E',   'Earnings',                    0.20,  TRUE,  FALSE, 'Scored'),
+ ('E',   'Earnings',                    0.15,  TRUE,  FALSE, 'Scored'),
  ('L',   'Liquidity',                   0.20,  TRUE,  TRUE,  'Scored'),
- ('S',   'Sensitivity to market risk',  0.00,  FALSE, FALSE, 'Pending: to be scored from the interest-rate shock in the stress-test step')
+ ('S',   'Sensitivity to market risk',  0.15,  TRUE,  FALSE, 'Scored from the securities book and the +200bp rate shock (sql/06)')
 ) t(component, component_name, weight, in_composite, weakest_link, status);
 
 
@@ -59,12 +62,15 @@ SELECT * FROM (VALUES
  ('efficiency_ratio_pct',    'E',  -1,  1, '4q_avg',   55.0, 65.0, 75.0, 90.0, 'Cost cushion, trailing 4Q. Half the weight of ROA: fee / custody models run 65-75% by design'),
  ('liquid_assets_pct',       'L',   1,  1, 'point',    35.0, 25.0, 18.0, 12.0, 'Cash, fed funds / reverse repo and securities on hand'),
  ('uninsured_deposit_pct',   'L',  -1,  1, 'point',    30.0, 45.0, 60.0, 75.0, 'Run-prone funding (the 2023 lesson). Custody banks score high by business model'),
- ('loan_to_deposit_pct',     'L',  -1,  1, 'point',    70.0, 85.0, 95.0,110.0, 'Reliance on non-deposit funding to carry the loan book')
+ ('loan_to_deposit_pct',     'L',  -1,  1, 'point',    70.0, 85.0, 95.0,110.0, 'Reliance on non-deposit funding to carry the loan book'),
+ ('unrealized_loss_pct_cet1','S',  -1,  1, 'point',    10.0, 25.0, 40.0, 60.0, 'AFS + HTM losses already in the book, as a share of CET1 (gains count as zero loss)'),
+ ('econ_cet1_after_200bp',   'S',   1,  1, 'point',    10.5,  9.0,  7.5,  6.5, 'CET1 left after +200bp with all securities marked; <6.5% = below well-capitalized')
 ) t(metric_code, component, direction, weight, smoothing, band_1, band_2, band_3, band_4, rationale);
 
 
 -- -----------------------------------------------------------------------------
 -- 1. Metric scores
+-- Inputs: fct_metrics_long (sql/03) plus fct_sensitivity_metrics (sql/06).
 -- ROWS window = last 4 quarters; check XP02 guarantees no quarter is missing.
 -- In the first quarters of the window fewer than 4 points exist: n_quarters_used
 -- records how many went into the average.
@@ -75,7 +81,11 @@ WITH sm AS (
            l.value,
            avg(l.value)   OVER w4 AS avg_4q,
            count(l.value) OVER w4 AS n_4q
-    FROM fct_metrics_long l
+    FROM (SELECT cert, report_date, quarter_label, merger_quarter, metric_code, metric_name, value
+          FROM fct_metrics_long
+          UNION ALL
+          SELECT cert, report_date, quarter_label, merger_quarter, metric_code, metric_name, value
+          FROM fct_sensitivity_metrics) l
     WHERE l.metric_code IN (SELECT metric_code FROM ref_camels_metric)
     WINDOW w4 AS (PARTITION BY l.cert, l.metric_code ORDER BY l.report_date
                   ROWS BETWEEN 3 PRECEDING AND CURRENT ROW)
@@ -139,10 +149,12 @@ WITH wide AS (
            max(component_score)  FILTER (WHERE component = 'A') AS a_score,
            max(component_score)  FILTER (WHERE component = 'E') AS e_score,
            max(component_score)  FILTER (WHERE component = 'L') AS l_score,
+           max(component_score)  FILTER (WHERE component = 'S') AS s_score,
            max(component_rating) FILTER (WHERE component = 'C') AS c_rating,
            max(component_rating) FILTER (WHERE component = 'A') AS a_rating,
            max(component_rating) FILTER (WHERE component = 'E') AS e_rating,
-           max(component_rating) FILTER (WHERE component = 'L') AS l_rating
+           max(component_rating) FILTER (WHERE component = 'L') AS l_rating,
+           max(component_rating) FILTER (WHERE component = 'S') AS s_rating
     FROM fct_camels_component
     GROUP BY ALL
 ),
@@ -177,9 +189,9 @@ mig AS (
 SELECT
     m.cert, b.short_name, b.bank_name, b.peer_group, b.is_focus_bank,
     m.report_date, m.quarter_label,
-    m.c_rating, m.a_rating, m.e_rating, m.l_rating,
+    m.c_rating, m.a_rating, m.e_rating, m.l_rating, m.s_rating,
     round(m.c_score, 2) AS c_score, round(m.a_score, 2) AS a_score,
-    round(m.e_score, 2) AS e_score, round(m.l_score, 2) AS l_score,
+    round(m.e_score, 2) AS e_score, round(m.l_score, 2) AS l_score, round(m.s_score, 2) AS s_score,
     round(m.composite_score, 2) AS composite_score,
     m.average_rating,
     m.composite_rating,
@@ -209,6 +221,10 @@ JOIN ref_bank b USING (cert);
 --        Flagged once, in the quarter the condition is first met: many relative
 --        weaknesses are structural (card lenders' loss rates) and repeating them
 --        every quarter would bury new signals.
+--   EW5  "SVB pattern": sensitivity rated 4+ (large unrealized losses / thin
+--        capital after a rate shock) while uninsured deposits score 4+ (> 60%).
+--        Losses that would be realized in a forced sale, at a bank whose
+--        depositors have reason to run.
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE TABLE fct_camels_watchlist AS
 WITH comp0 AS (
@@ -244,6 +260,18 @@ flags AS (
            component_name || ' at peer percentile ' || peer_percentile || ' (prior quarter '
              || prior_peer_percentile || ')'
     FROM comp WHERE ew4_onset
+    UNION ALL
+    SELECT s.cert, s.report_date, s.quarter_label, 'EW5', 'Rate-loss + run-risk (SVB pattern)', 'S',
+           'Unrealized losses ' || printf('%.0f', ul.value) || '% of CET1, economic CET1 after +200bp '
+             || printf('%.1f', ec.value) || '%, uninsured deposits ' || printf('%.0f', u.value) || '%'
+    FROM fct_camels_component s
+    JOIN fct_camels_metric_score u  ON u.cert = s.cert AND u.report_date = s.report_date
+                                   AND u.metric_code = 'uninsured_deposit_pct'
+    JOIN fct_camels_metric_score ul ON ul.cert = s.cert AND ul.report_date = s.report_date
+                                   AND ul.metric_code = 'unrealized_loss_pct_cet1'
+    JOIN fct_camels_metric_score ec ON ec.cert = s.cert AND ec.report_date = s.report_date
+                                   AND ec.metric_code = 'econ_cet1_after_200bp'
+    WHERE s.component = 'S' AND s.component_rating >= 4 AND u.score >= 4
 )
 SELECT f.cert, b.short_name, b.peer_group, f.report_date, f.quarter_label,
        f.flag_id, f.flag_name, f.component, f.detail
