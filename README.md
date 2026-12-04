@@ -7,6 +7,7 @@ An end-to-end version of what a bank's **Controller / Regulatory Reporting** tea
 3. **Compute** capital, profitability, asset-quality and liquidity metrics
 4. **Run variance (flux) analysis**: QoQ and YoY movement on every line item, materiality flags, and a one-sentence, driver-based explanation for each material move
 5. **Benchmark** JPMorgan Chase Bank, N.A. against its peers, with extracts for a Tableau dashboard
+6. **Rate credit risk** with a CAMELS-style scorecard: a 1–5 rating per component and a composite for every bank and quarter, rating migration, and an early-warning watchlist
 
 | | |
 |---|---|
@@ -35,6 +36,7 @@ DuckDB  data/bank_reporting.duckdb
    │  sql/04_variance.sql              68 line items x QoQ/YoY, materiality flags
    │  src/variance_commentary.py       driver-based commentary for material moves
    │  sql/05_peer_benchmark.sql        rank / percentile vs peers, JPM scorecard
+   │  sql/06_camels_scorecard.sql      C/A/E/L ratings, composite, migration, watchlist
    ▼
 output/tableau/*.csv  ──►  Tableau Public dashboard (Overview · Variance · Exceptions)
 ```
@@ -43,7 +45,7 @@ output/tableau/*.csv  ──►  Tableau Public dashboard (Overview · Variance 
 pip install -r requirements.txt
 python run_pipeline.py                 # pull from the API and rebuild everything (~25s)
 python run_pipeline.py --skip-extract  # rebuild from data/raw without network
-python -m pytest tests                 # unit tests for the commentary generator
+python -m pytest tests                 # unit tests: commentary generator, scorecard rules
 ```
 
 ---
@@ -104,6 +106,29 @@ Flow ratios use the **single quarter, annualized**, over a 2-point average balan
 
 Tableau Public dashboard: **[JPM Peer Benchmark](https://public.tableau.com/app/profile/savannah.bai/viz/JPMPeerBenchmark/Overview)**. Build steps are in [`docs/tableau_guide.md`](docs/tableau_guide.md).
 
+
+## 6. CAMELS-style credit scorecard
+
+[`sql/06_camels_scorecard.sql`](sql/06_camels_scorecard.sql) rates every bank and quarter on the CAMELS scale (1 = strong, 5 = critical).
+
+| Component | Weight | Metrics (band cut-offs in `ref_camels_metric`) |
+|---|---|---|
+| **C** Capital | 30% | CET1, Tier 1 leverage, total risk-based ratio. Below the PCA well-capitalized line (6.5% / 5% / 10%) scores 5 |
+| **A** Asset quality | 30% | Noncurrent loans, 30–89 DPD, net charge-off rate (trailing 4Q), reserve coverage |
+| **E** Earnings | 20% | ROA (trailing 4Q, double weight), efficiency ratio (trailing 4Q) |
+| **L** Liquidity | 20% | Liquid assets / assets, uninsured deposit share, loan-to-deposit |
+| **M** Management | – | Not rated: it needs examiner judgment on governance and controls that public filings do not show |
+| **S** Sensitivity | – | Pending: to be scored from the interest-rate shock in the stress test |
+
+Rules:
+
+- **Absolute bands, not peer percentiles.** A percentile always puts two of twenty banks in the bottom decile, even when all are healthy, and calls a bank "fine" when the whole sector deteriorates. The peer percentile is kept next to each rating as context.
+- **Flow metrics use a trailing 4-quarter average**, so a single quarter (a securities gain, a merger quarter) does not swing the rating.
+- **Weakest link:** the composite can be at most one notch better than the worst of C, A and L. Earnings is left out of this rule because capital absorbs an earnings hit. Truist's non-cash goodwill impairment in 2023Q4 took its trailing ROA to −0.15% (E = 5) while CET1 stayed at 11.7%; with E in the rule, Truist would have been rated 4.
+- **Watchlist** (`fct_camels_watchlist`): EW1 composite downgraded into 3 or worse; EW2 composite score up ≥ 0.5 over 4 quarters; EW3 a component rated 4–5; EW4 a component rated 3+ in the bottom peer decile for two quarters, flagged once when it starts.
+
+What it shows: the 20 largest banks sit at composite 1–2 in 675 of 680 bank-quarters. The exceptions are Citizens in 2020Q1–Q4 (liquidity: loan-to-deposit 95%, liquid assets 17% of total assets) and BMO in 2023Q3, after it absorbed Bank of the West (trailing ROA −0.07%, efficiency ratio 87%). This is survivorship: the universe is the 20 largest banks *today*, so the banks that failed in 2023 are not in it. The scorecard's real test is a backtest on SVB, Signature and First Republic, which is the next step.
+
 ---
 
 ## Key findings
@@ -132,7 +157,7 @@ Tableau Public dashboard: **[JPM Peer Benchmark](https://public.tableau.com/app/
 ```
 run_pipeline.py            orchestrates all steps
 src/                       config, extract, load, run_sql, variance_commentary, export
-sql/                       01_staging → 05_peer_benchmark (numbered, run in order)
+sql/                       01_staging → 06_camels_scorecard (numbered, run in order)
 docs/                      data dictionary (.md/.csv), Tableau build guide
 data/raw/                  raw API snapshot (JSON) + FDIC field definitions
 output/tableau/            Tableau extracts (CSV)

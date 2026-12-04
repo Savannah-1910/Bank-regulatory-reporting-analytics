@@ -9,6 +9,9 @@ output/tableau/
   variance_analysis.csv      bank x quarter x line x QoQ/YoY, commentary -> Variance page
   exception_report.csv       failed / warning checks with triage status -> Exceptions page
   recon_rule_summary.csv     pass/fail counts per rule                  -> Exceptions page
+  camels_ratings.csv         bank x quarter: C/A/E/L + composite rating -> Credit page
+  camels_metric_scores.csv   bank x quarter x metric: value, 1-5 score  -> Credit page drill-down
+  camels_watchlist.csv       early-warning flags                        -> Credit page
 
 output/pipeline_summary.md   numbers produced by this run (for README / resume)
 """
@@ -25,7 +28,7 @@ EXPORTS = {
         SELECT b.short_name, b.bank_name, b.peer_group, b.is_focus_bank, b.asset_rank, m.*
         FROM fct_bank_metrics m JOIN ref_bank b USING (cert)
         ORDER BY report_date, asset_rank""",
-    "peer_benchmark": "SELECT * FROM fct_peer_benchmark ORDER BY report_date, metric_code, peer_rank",
+    "peer_benchmark": "SELECT * FROM fct_peer_benchmark ORDER BY report_date, metric_code, peer_rank, short_name",
     "focus_scorecard": "SELECT * FROM fct_focus_scorecard",
     "variance_analysis": """
         SELECT cert, short_name, peer_group, report_date, quarter_label, comparison, prior_date,
@@ -39,6 +42,14 @@ EXPORTS = {
         ORDER BY report_date, short_name, comparison, sort_order""",
     "exception_report": "SELECT * FROM exception_report ORDER BY exception_id",
     "recon_rule_summary": "SELECT * FROM recon_rule_summary ORDER BY rule_id",
+    "camels_ratings": "SELECT * FROM fct_camels_rating ORDER BY report_date, composite_score, short_name",
+    "camels_metric_scores": """
+        SELECT b.short_name, s.cert, s.report_date, s.quarter_label, s.component, s.metric_code,
+               s.metric_name, s.weight, s.smoothing, s.value, s.scored_value, s.n_quarters_used,
+               s.band_1, s.band_2, s.band_3, s.band_4, s.score
+        FROM fct_camels_metric_score s JOIN ref_bank b USING (cert)
+        ORDER BY s.report_date, b.short_name, s.component, s.metric_code""",
+    "camels_watchlist": "SELECT * FROM fct_camels_watchlist ORDER BY report_date, short_name, flag_id",
 }
 
 
@@ -108,6 +119,23 @@ def write_summary(con, counts: dict) -> None:
                round(value, 2) AS jpm, round(peer_median, 2) AS peer_median,
                peer_rank || ' / ' || peer_count AS rank, peer_percentile AS percentile, standing
         FROM fct_focus_scorecard""").df()
+    camels_latest = con.sql("""
+        SELECT short_name, c_rating AS C, a_rating AS A, e_rating AS E, l_rating AS L,
+               composite_score, composite_rating, weakest_component, composite_peer_percentile,
+               migration_qoq
+        FROM fct_camels_rating
+        WHERE report_date = (SELECT max(report_date) FROM fct_camels_rating)
+        ORDER BY composite_score, short_name""").df()
+    camels_dist = con.sql("""
+        SELECT composite_rating, count(*) AS bank_quarters, count(DISTINCT cert) AS banks
+        FROM fct_camels_rating GROUP BY 1 ORDER BY 1""").df()
+    watch_counts = con.sql("""
+        SELECT flag_id, flag_name, count(*) AS flags, count(DISTINCT cert) AS banks
+        FROM fct_camels_watchlist GROUP BY ALL ORDER BY flag_id""").df()
+    watch_key = con.sql("""
+        SELECT short_name, quarter_label, flag_id, detail
+        FROM fct_camels_watchlist WHERE flag_id IN ('EW1', 'EW2', 'EW3')
+        ORDER BY report_date, short_name, flag_id""").df()
     focus_var = con.sql("""
         SELECT quarter_label, commentary FROM fct_variance_report
         WHERE cert = 628 AND comparison = 'QoQ' AND is_material AND parent_code IS NULL
@@ -162,6 +190,27 @@ def write_summary(con, counts: dict) -> None:
         f"## JPM vs. peers - {q_last}",
         "",
         md_table(score),
+        "",
+        "## CAMELS-style scorecard",
+        "",
+        "Ratings 1 (strong) to 5 (critical). C, A, E, L scored on absolute bands "
+        "(`ref_camels_metric`); M not rated; S pending the stress test.",
+        "",
+        f"### Ratings - {q_last}",
+        "",
+        md_table(camels_latest),
+        "",
+        "### Composite rating distribution, all bank-quarters",
+        "",
+        md_table(camels_dist),
+        "",
+        "### Early-warning watchlist",
+        "",
+        md_table(watch_counts),
+        "",
+        "Downgrades into 3+ (EW1), deteriorating trends (EW2) and weak components (EW3):",
+        "",
+        md_table(watch_key),
         "",
         "## Tableau extracts",
         "",
