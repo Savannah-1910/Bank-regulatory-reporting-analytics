@@ -103,7 +103,7 @@
 ## 发布
 
 1. **Dashboard → New Dashboard**,六页分别做成六个 dashboard,再用 **Story** 或者导航按钮(Navigation object)串起来。顺序建议:Overview → Variance → Exceptions → Credit Risk → Stress Test → Backtest(前三页是报表质量,后三页是信用风险)。
-2. Size 建议设成 **Fixed 1200 × 800**,在 Tableau Public 上显示最稳定。
+2. Size 用 **Fixed**(固定尺寸在 Tableau Public 上显示最稳定),宽度统一 1200。高度按内容定:已发布的 workbook 里 Overview、Variance、Credit Risk、Stress Test、Backtest 是 1200 × 1000,Exceptions 有 32 条规则和 135 行明细,用 1200 × 1300(页面往下滚动)。
 3. **File → Save to Tableau Public**,发布后把链接填进 README 的 "Tableau Public dashboard" 那一行,同时放到简历和 LinkedIn。
 
 `variance_analysis.csv` 大约 9 万行,`camels_metric_scores.csv` 大约 1 万行。如果打开慢,可以在数据源页加 Extract filter,比如只保留 `report_date >= 2022-03-31`。
