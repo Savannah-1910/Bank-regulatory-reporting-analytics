@@ -123,7 +123,8 @@ def assessment_context(ratings, weakest_link=False, percentile=50.0):
                           "weakest_metric": ["Metric " + c for c in ratings]})
     row = pd.Series({"composite_rating": 4 if weakest_link else 2, "composite_score": 2.5,
                      "prior_q_rating": 2, "prior_y_rating": 2, "composite_peer_percentile": percentile,
-                     "weakest_link_applied": weakest_link})
+                     "weakest_link_applied": weakest_link,
+                     "weakest_component": comps.sort_values("component_score", kind="stable").component.iloc[-1]})
     return {"rating_row": row, "components": comps, "short_name": "TEST", "quarter": "2024Q2",
             "outlook": ("Stable", "no material change in the composite score over 4 quarters")}
 

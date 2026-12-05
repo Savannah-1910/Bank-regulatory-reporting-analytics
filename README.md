@@ -1,6 +1,6 @@
-# Bank Regulatory Reporting & Variance Analytics
+# Bank Regulatory Reporting & Credit Risk Analytics
 
-An end-to-end version of what a bank's **Controller / Regulatory Reporting** team does every quarter, built on public **FFIEC Call Report** data for the 20 largest U.S. banks:
+An end-to-end version of two quarterly jobs, built on public **FFIEC Call Report** data for the 20 largest U.S. banks. Steps 1–5 are what a **Controller / Regulatory Reporting** team does: get the numbers in, prove they tie, explain how they moved. Steps 6–9 are what a **credit risk analyst** does with them: stress, rate, flag and write up each bank, then check whether the method would have caught the banks that failed in 2023.
 
 1. **Ingest** the filings into a database, with a data dictionary
 2. **Reconcile** them: automated checks that totals tie to their components, ratios recompute, and nothing is missing. Failures go to an **exception report** with a severity
@@ -17,9 +17,11 @@ An end-to-end version of what a bank's **Controller / Regulatory Reporting** tea
 | **Source** | [FDIC BankFind Suite API](https://banks.data.fdic.gov/docs/): Call Report (FFIEC 031/041) financials, institution data and structure-change history |
 | **Scope** | Top 20 U.S. insured banks by total assets (as of 2026Q2), **34 quarters** (2018Q1–2026Q2), with 2017 as the YoY base |
 | **Stack** | Python (requests, pandas), DuckDB SQL, Tableau Public |
-| **Scale** | 680 bank-quarter filings × 117 fields ≈ 79K data points; 34 check rules → 26.5K rule evaluations; 92K variances computed; 6 stress scenarios × 680 filings |
+| **Scale** | 680 bank-quarter filings × 117 fields ≈ 79K data points; 34 check rules → 26.5K rule evaluations; 92K variances computed; 6 stress scenarios × 680 filings; 5 rated components × 680 filings; 28 credit memos |
 
 > Run numbers come from [`output/pipeline_summary.md`](output/pipeline_summary.md), which is regenerated on every run.
+
+**Five minutes?** Read [JPM's credit memo](output/credit_memos/JPM_2026Q2.md), then [SVB's memo as of 2022Q4](output/backtest/credit_memos/SIVB_2022Q4.md) (the same template, run on the last filing before the March 2023 run), then the [backtest results](#8-backtest-the-202324-failures) and [key findings](#key-findings).
 
 ---
 
@@ -44,7 +46,7 @@ DuckDB  data/bank_reporting.duckdb
    ▼
    │  src/credit_memo.py               one-page credit memo per bank, latest quarter
    ▼
-output/tableau/*.csv  ──►  Tableau Public dashboard (Overview · Variance · Exceptions)
+output/tableau/*.csv  ──►  Tableau Public dashboard (Overview · Variance · Exceptions · Credit · Stress · Backtest)
 output/credit_memos/*.md
 
 Backtest run (--backtest): top-20 snapshot + 8 backtest banks -> data/raw_backtest
@@ -117,7 +119,7 @@ Flow ratios use the **single quarter, annualized**, over a 2-point average balan
 
 `fct_peer_benchmark` gives every bank, quarter and metric a peer median, P25/P75, peer-group median, rank and a direction-aware percentile (100 = best). `fct_focus_scorecard` is JPM's latest-quarter scorecard.
 
-Tableau Public dashboard: **[JPM Peer Benchmark](https://public.tableau.com/app/profile/savannah.bai/viz/JPMPeerBenchmark/Overview)**. Build steps are in [`docs/tableau_guide.md`](docs/tableau_guide.md).
+Tableau Public dashboard: **[JPM Peer Benchmark](https://public.tableau.com/app/profile/savannah.bai/viz/JPMPeerBenchmark/Overview)**, six pages: Overview, Variance, Exceptions, Credit Risk, Stress Test and Backtest. On the Credit Risk and Backtest pages, clicking a bank opens its credit memo on GitHub. Build steps are in [`docs/tableau_guide.md`](docs/tableau_guide.md).
 
 
 ## 6. Stress test
@@ -236,7 +238,7 @@ The memo gives a rating and an outlook but no credit decision (limits, amounts) 
 run_pipeline.py            orchestrates all steps
 src/                       config, extract, load, run_sql, variance_commentary, export, backtest, credit_memo
 sql/                       01_staging → 07_camels_scorecard (numbered, run in order); 08_backtest
-docs/                      data dictionary (.md/.csv), Tableau build guide
+docs/                      data dictionary (.md/.csv), Tableau build guide (6 pages)
 data/raw/                  raw API snapshot (JSON) + FDIC field definitions
 data/raw_backtest/         backtest snapshot: top-20 copy + failed / survivor banks
 output/tableau/            Tableau extracts (CSV)

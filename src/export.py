@@ -10,10 +10,12 @@ output/tableau/
   exception_report.csv       failed / warning checks with triage status -> Exceptions page
   recon_rule_summary.csv     pass/fail counts per rule                  -> Exceptions page
   stress_test.csv            bank x quarter x scenario: losses, capital -> Stress page
-  stress_exposures.csv       bank x quarter: unrealized losses, duration, CRE concentration
+  stress_exposures.csv       bank x quarter: unrealized losses, uninsured deposits, EW5, duration, CRE
   camels_ratings.csv         bank x quarter: C/A/E/L/S + composite      -> Credit page
+  camels_components.csv      bank x quarter x component (long)          -> Credit page heatmap
   camels_metric_scores.csv   bank x quarter x metric: value, 1-5 score  -> Credit page drill-down
   camels_watchlist.csv       early-warning flags                        -> Credit page
+  credit_memo_index.csv      latest quarter: rating, outlook, memo path (written by credit_memo.py)
 
 output/pipeline_summary.md   numbers produced by this run (for README / resume)
 """
@@ -55,13 +57,28 @@ EXPORTS = {
                p.afs_unrealized / 1e3 AS afs_unrealized_mm, p.htm_unrealized / 1e3 AS htm_unrealized_mm,
                p.unrealized_loss_pct_cet1, p.model_duration, p.calibration_factor, p.effective_duration,
                p.long_dated_share,
+               m.uninsured_deposit_pct,
+               EXISTS (SELECT 1 FROM fct_camels_watchlist w WHERE w.cert = p.cert
+                         AND w.report_date = p.report_date AND w.flag_id = 'EW5') AS svb_pattern,
                c.investor_cre / 1e3 AS investor_cre_mm, c.investor_cre_pct_capital,
                c.construction_pct_capital, c.investor_cre_growth_36m_pct
         FROM fct_securities_position p
         JOIN fct_cre_concentration c USING (cert, report_date)
+        JOIN fct_bank_metrics m USING (cert, report_date)
         JOIN ref_bank b USING (cert)
         ORDER BY p.report_date, b.short_name""",
     "camels_ratings": "SELECT * FROM fct_camels_rating ORDER BY report_date, composite_score, short_name",
+    "camels_components": """
+        SELECT b.short_name, b.peer_group, c.cert, c.report_date, c.quarter_label, c.component,
+               CASE c.component WHEN 'C' THEN 'Capital' WHEN 'A' THEN 'Asset quality'
+                    WHEN 'E' THEN 'Earnings' WHEN 'L' THEN 'Liquidity'
+                    WHEN 'S' THEN 'Sensitivity to market risk' END AS component_name,
+               c.component_rating, c.component_score, c.peer_percentile, c.weakest_metric,
+               r.composite_rating, r.composite_score
+        FROM fct_camels_component c
+        JOIN fct_camels_rating r USING (cert, report_date)
+        JOIN ref_bank b USING (cert)
+        ORDER BY c.report_date, b.short_name, c.component""",
     "camels_metric_scores": """
         SELECT b.short_name, s.cert, s.report_date, s.quarter_label, s.component, s.metric_code,
                s.metric_name, s.weight, s.smoothing, s.value, s.scored_value, s.n_quarters_used,

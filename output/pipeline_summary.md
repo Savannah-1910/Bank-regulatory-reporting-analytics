@@ -309,5 +309,6 @@ Downgrades into 3+ (EW1), deteriorating trends (EW2) and the SVB pattern (EW5):
 | output/tableau/stress_test.csv | 4080 |
 | output/tableau/stress_exposures.csv | 680 |
 | output/tableau/camels_ratings.csv | 680 |
+| output/tableau/camels_components.csv | 3400 |
 | output/tableau/camels_metric_scores.csv | 9507 |
 | output/tableau/camels_watchlist.csv | 225 |

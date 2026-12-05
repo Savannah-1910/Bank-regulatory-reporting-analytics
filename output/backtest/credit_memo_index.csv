@@ -1,0 +1,9 @@
+short_name,quarter_label,composite_rating,composite_score,outlook,outlook_reason,weakest_component,flags,memo_path
+FRBK,2023Q4,4,3.44,Negative,composite downgraded this quarter to 3 or worse (EW1),Earnings,"EW1, EW3",output/backtest/credit_memos/FRBK_2023Q4.md
+FRC,2023Q1,3,2.65,Negative,composite score weakened by 0.32 over 4 quarters,Sensitivity to market risk,"EW3, EW4",output/backtest/credit_memos/FRC_2023Q1.md
+WAL,2022Q4,3,2.61,Stable,no material change in the composite score over 4 quarters,Liquidity,EW3,output/backtest/credit_memos/WAL_2022Q4.md
+SBNY,2022Q4,2,2.37,Negative,composite score weakened by 0.35 over 4 quarters,Sensitivity to market risk,"EW3, EW4, EW5",output/backtest/credit_memos/SBNY_2022Q4.md
+PACW,2022Q4,2,2.36,Negative,composite score weakened by 0.44 over 4 quarters,Sensitivity to market risk,EW3,output/backtest/credit_memos/PACW_2022Q4.md
+CMA,2022Q4,2,2.23,Negative,composite score weakened by 0.43 over 4 quarters,Sensitivity to market risk,"EW3, EW5",output/backtest/credit_memos/CMA_2022Q4.md
+ZION,2022Q4,2,2.21,Negative,composite score weakened by 0.25 over 4 quarters,Sensitivity to market risk,EW3,output/backtest/credit_memos/ZION_2022Q4.md
+SIVB,2022Q4,2,2.05,Stable,no material change in the composite score over 4 quarters,Sensitivity to market risk,"EW3, EW5",output/backtest/credit_memos/SIVB_2022Q4.md
