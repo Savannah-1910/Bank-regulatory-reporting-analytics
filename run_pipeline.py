@@ -30,6 +30,7 @@ def main() -> None:
     # config reads the scope when it is first imported, so set it before any import
     os.environ["PIPELINE_SCOPE"] = "backtest" if args.backtest else "main"
     sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+    import credit_memo           # noqa: E402
     import load                  # noqa: E402
     import run_sql               # noqa: E402
 
@@ -43,6 +44,7 @@ def main() -> None:
         step("4. Stress test + CAMELS-style scorecard  (sql/06-07, unchanged)", run_sql.run_scripts, ["06", "07"])
         step("5. Backtest evaluation  (sql/08)", run_sql.run_scripts, ["08"])
         step("6. Export  (output/backtest)", backtest.export)
+        step("7. Credit memos at each bank's evaluation date  (output/backtest/credit_memos)", credit_memo.main)
         return
 
     import export                # noqa: E402
@@ -59,6 +61,7 @@ def main() -> None:
     step("6. Stress test: rate shock + CRE losses  (sql/06)", run_sql.run_scripts, ["06"])
     step("7. CAMELS-style scorecard + watchlist  (sql/07)", run_sql.run_scripts, ["07"])
     step("8. Export  (Tableau CSVs + run summary)", export.main)
+    step("9. Credit memos, latest quarter  (output/credit_memos)", credit_memo.main)
 
 
 if __name__ == "__main__":
