@@ -10,6 +10,7 @@ An end-to-end version of what a bank's **Controller / Regulatory Reporting** tea
 6. **Stress-test** capital against an interest-rate shock and commercial real estate (CRE) losses, with the securities duration calibrated to what the 2022 rate rise actually did
 7. **Rate credit risk** with a CAMELS-style scorecard: a 1–5 rating per component and a composite for every bank and quarter, rating migration, and an early-warning watchlist
 8. **Backtest** the stress test and scorecard on the four banks that failed in 2023–24 and four regional banks that came under the same pressure and survived
+9. **Write a one-page credit memo** for every bank from those tables: rating and outlook, strengths and risks against peers, stress results, flags, and the questions the data cannot answer
 
 | | |
 |---|---|
@@ -41,12 +42,15 @@ DuckDB  data/bank_reporting.duckdb
    │  sql/06_stress_test.sql           rate shock + CRE losses -> post-stress capital
    │  sql/07_camels_scorecard.sql      C/A/E/L/S ratings, composite, migration, watchlist
    ▼
+   │  src/credit_memo.py               one-page credit memo per bank, latest quarter
+   ▼
 output/tableau/*.csv  ──►  Tableau Public dashboard (Overview · Variance · Exceptions)
+output/credit_memos/*.md
 
 Backtest run (--backtest): top-20 snapshot + 8 backtest banks -> data/raw_backtest
    │  sql/01-03, 06-07 unchanged; sql/08_backtest.sql evaluates them
    ▼
-output/backtest/          backtest_summary.md + CSVs
+output/backtest/          backtest_summary.md + CSVs, credit_memos/ at each bank's evaluation date
 ```
 
 ```bash
@@ -54,7 +58,7 @@ pip install -r requirements.txt
 python run_pipeline.py                 # pull from the API and rebuild everything (~25s)
 python run_pipeline.py --skip-extract  # rebuild from data/raw without network
 python run_pipeline.py --backtest      # score failed / survivor banks with the same SQL
-python -m pytest tests                 # unit tests: commentary generator, stress test, scorecard
+python -m pytest tests                 # unit tests: commentary, stress test, scorecard, credit memo
 ```
 
 ---
@@ -160,7 +164,7 @@ Rules:
 
 What it shows: the 20 largest banks sit at composite 1–2 in 671 of 680 bank-quarters. The 3s are Citizens in 2020Q1 (liquidity: loan-to-deposit 95%, liquid assets 17% of total assets), Truist and BNY in 2022–2023Q1 as rates rose (S rated 4–5), and BMO in 2023Q3 and Truist in 2023Q4–2024Q1 on earnings. EW5 fires only for BNY and State Street in 2022–2024: unrealized losses of 35–71% of CET1 with over 90% of deposits uninsured. Custody deposits are mostly operational and stickier than SVB's venture deposits, so the flag says where to look, not that a run is likely.
 
-This is survivorship: the universe is the 20 largest banks *today*, so the banks that failed in 2023 are not in it. The scorecard's real test is a backtest on SVB, Signature and First Republic, which is the next step.
+This is survivorship: the universe is the 20 largest banks *today*, so the banks that failed in 2023 are not in it. The scorecard's real test is the backtest on SVB, Signature and First Republic in section 8.
 
 
 ## 8. Backtest: the 2023–24 failures
@@ -184,6 +188,20 @@ The top-20 records are copied from the main snapshot, so the peer set is the sam
 - **The broad red flags are too broad.** Red flags as a whole (mostly EW3, any component rated 4–5) hit the four survivors in 4–8 of their 8 quarters in 2022–23, nearly as often as the failures. By 2022Q3, 19 of the 28 banks had S rated 4 or 5.
 
 **How far to trust this.** The thresholds were set before the backtest data was pulled, from regulatory lines and the top-20 data. But EW5 was designed knowing what happened to SVB in 2023, so this shows that the thresholds separate these banks, not that someone in 2021 would have thought to build EW5. Eight banks is a small sample. The liquidity lesson (value HTM securities at fair value, or net of unrealized losses, when counting liquid assets) is **not** applied to the model: applying it now would fit the model to the test.
+
+## 9. Credit memo
+
+[`src/credit_memo.py`](src/credit_memo.py) turns the tables above into a one-page Markdown memo per bank: [index](output/credit_memos/README.md), e.g. [JPM](output/credit_memos/JPM_2026Q2.md) and [Bank of America](output/credit_memos/BAC_2026Q2.md). It follows the rule of the variance commentary: every sentence states what the data shows, and where the data runs out the memo asks management a question instead of guessing.
+
+| Section | Built from |
+|---|---|
+| Assessment: rating, migration, outlook | `fct_camels_rating`, `fct_camels_component`. Outlook is Negative on a downgrade into 3+ (EW1) or a composite score 0.25 weaker over 4 quarters, Positive on 0.25 better with no EW3 / EW5 flag, otherwise Stable |
+| Strengths / risks | metrics scoring 1–2 and better than the peer median; metrics scoring 3+, worst first |
+| Stress test | `fct_stress_test`: CET1 after each scenario, regulatory and economic view; CRE concentration vs. the 300% / 100% guidance |
+| Watchlist, material moves, data checks | `fct_camels_watchlist`, top-level material QoQ variances, open exceptions for the filing |
+| Questions for management | rules: EW5 → funding a deposit outflow; S 4+ → hedging, pledging HTM; uninsured > 60% → operational share; A, E, C weak; CRE over guidance; recent merger. Management (M) is always listed as not assessed |
+
+The memo gives a rating and an outlook but no credit decision (limits, amounts) and says it needs analyst review. The backtest run writes the same memo for the eight backtest banks at their evaluation dates ([index](output/backtest/credit_memos/README.md)). **[SVB's memo at 2022Q4](output/backtest/credit_memos/SIVB_2022Q4.md)**, what the template would have said in January 2023, rates it 2 with a Stable outlook and lists "liquid assets 62% of total assets" as a strength, the same blind spot as the liquidity rating. But its watchlist carries EW5 and its first question is how SVB would fund an outflow of uninsured deposits (94% of the total) while unrealized losses equal 104% of CET1. A reader who stopped at the rating would have missed it; one who read the page would not.
 
 ---
 
@@ -216,13 +234,14 @@ The top-20 records are copied from the main snapshot, so the peer set is the sam
 
 ```
 run_pipeline.py            orchestrates all steps
-src/                       config, extract, load, run_sql, variance_commentary, export, backtest
+src/                       config, extract, load, run_sql, variance_commentary, export, backtest, credit_memo
 sql/                       01_staging → 07_camels_scorecard (numbered, run in order); 08_backtest
 docs/                      data dictionary (.md/.csv), Tableau build guide
 data/raw/                  raw API snapshot (JSON) + FDIC field definitions
 data/raw_backtest/         backtest snapshot: top-20 copy + failed / survivor banks
 output/tableau/            Tableau extracts (CSV)
 output/pipeline_summary.md numbers from the latest run
-output/backtest/           backtest summary and CSVs
+output/credit_memos/       one memo per bank, latest quarter, with an index
+output/backtest/           backtest summary and CSVs; credit_memos/ for the backtest banks
 tests/                     unit tests
 ```
