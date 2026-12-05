@@ -1,0 +1,21 @@
+short_name,quarter_label,composite_rating,composite_score,outlook,outlook_reason,weakest_component,flags,memo_path
+BAC,2026Q2,2,2.21,Stable,no material change in the composite score over 4 quarters,Sensitivity to market risk,EW3,output/credit_memos/BAC_2026Q2.md
+STT,2026Q2,2,2.18,Stable,no material change in the composite score over 4 quarters,Liquidity,,output/credit_memos/STT_2026Q2.md
+CFG,2026Q2,2,2.05,Stable,no material change in the composite score over 4 quarters,Liquidity,,output/credit_memos/CFG_2026Q2.md
+USB,2026Q2,2,2.02,Stable,no material change in the composite score over 4 quarters,Sensitivity to market risk,,output/credit_memos/USB_2026Q2.md
+HBAN,2026Q2,2,1.98,Stable,no material change in the composite score over 4 quarters,Liquidity,,output/credit_memos/HBAN_2026Q2.md
+WFC,2026Q2,2,1.98,Stable,no material change in the composite score over 4 quarters,Sensitivity to market risk,,output/credit_memos/WFC_2026Q2.md
+FCNCA,2026Q2,2,1.96,Stable,no material change in the composite score over 4 quarters,Asset quality,,output/credit_memos/FCNCA_2026Q2.md
+FITB,2026Q2,2,1.94,Negative,composite score weakened by 0.25 over 4 quarters,Capital,,output/credit_memos/FITB_2026Q2.md
+TFC,2026Q2,2,1.93,Stable,no material change in the composite score over 4 quarters,Sensitivity to market risk,,output/credit_memos/TFC_2026Q2.md
+COF,2026Q2,2,1.92,Positive,composite score improved by 0.33 over 4 quarters,Asset quality,,output/credit_memos/COF_2026Q2.md
+PNC,2026Q2,2,1.86,Stable,no material change in the composite score over 4 quarters,Capital,,output/credit_memos/PNC_2026Q2.md
+MS PB,2026Q2,2,1.81,Stable,no material change in the composite score over 4 quarters,Liquidity,,output/credit_memos/MS_PB_2026Q2.md
+BK,2026Q2,2,1.79,Stable,no material change in the composite score over 4 quarters,Sensitivity to market risk,,output/credit_memos/BK_2026Q2.md
+C,2026Q2,2,1.72,Stable,no material change in the composite score over 4 quarters,Liquidity,,output/credit_memos/C_2026Q2.md
+GS,2026Q2,2,1.67,Negative,composite score weakened by 0.29 over 4 quarters,Asset quality,,output/credit_memos/GS_2026Q2.md
+BMO US,2026Q2,2,1.63,Stable,no material change in the composite score over 4 quarters,Earnings,,output/credit_memos/BMO_US_2026Q2.md
+TD US,2026Q2,2,1.62,Positive,composite score improved by 0.30 over 4 quarters,Earnings,,output/credit_memos/TD_US_2026Q2.md
+JPM,2026Q2,1,1.49,Stable,no material change in the composite score over 4 quarters,Liquidity,,output/credit_memos/JPM_2026Q2.md
+SCHW,2026Q2,1,1.36,Positive,composite score improved by 0.41 over 4 quarters,Sensitivity to market risk,EW4,output/credit_memos/SCHW_2026Q2.md
+MS,2026Q2,1,1.19,Stable,no material change in the composite score over 4 quarters,Asset quality,,output/credit_memos/MS_2026Q2.md
