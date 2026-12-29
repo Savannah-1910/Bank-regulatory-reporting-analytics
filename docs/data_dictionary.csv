@@ -75,6 +75,7 @@ ALLOTHL,All other liabilities,Balance Sheet,Liabilities,point_in_time,Balance as
 EQTOT,Total equity capital (incl. minority interest),Balance Sheet,Equity,point_in_time,Balance as of quarter end,USD thousands,TOTAL EQUITY CAPITAL,
 EQ,Bank equity capital,Balance Sheet,Equity,point_in_time,Balance as of quarter end,USD thousands,Equity capital,"Total equity capital (includes preferred and common stock, surplus and undivided profits)."
 EQCONSUB,Minority interest in consolidated subs,Balance Sheet,Equity,point_in_time,Balance as of quarter end,USD thousands,MINOR INT IN CONSOL SUBS-EQ,
+NUMEMP,Full-time equivalent employees,Operating,Headcount,point_in_time,Balance as of quarter end,employees (FTE),NUMBER OF FULL TIME EMPLOYEES,
 P3ASSET,Loans 30-89 days past due,Asset Quality,Delinquency,point_in_time,Balance as of quarter end,USD thousands,30-89 DAYS P/D-TOTAL ASSETS,
 P9ASSET,Loans 90+ days past due,Asset Quality,Delinquency,point_in_time,Balance as of quarter end,USD thousands,90+ DAYS P/D-TOTAL ASSETS,
 NAASSET,Nonaccrual assets,Asset Quality,Delinquency,point_in_time,Balance as of quarter end,USD thousands,NONACCRUAL-TOTAL ASSETS,
@@ -88,6 +89,10 @@ EINTEXP,Total interest expense (YTD),Income Statement,Expense,ytd,Year-to-date f
 NIM,Net interest income (YTD),Income Statement,Revenue,ytd,Year-to-date flow; de-cumulated to quarterly in stg_income_quarterly,USD thousands,NET INTEREST INCOME,
 NONII,Noninterest income (YTD),Income Statement,Revenue,ytd,Year-to-date flow; de-cumulated to quarterly in stg_income_quarterly,USD thousands,TOTAL NONINTEREST INCOME,
 NONIX,Noninterest expense (YTD),Income Statement,Expense,ytd,Year-to-date flow; de-cumulated to quarterly in stg_income_quarterly,USD thousands,TOTAL NONINTEREST EXPENSE,
+ESAL,Salaries & employee benefits (YTD),Income Statement,Expense Detail,ytd,Year-to-date flow; de-cumulated to quarterly in stg_income_quarterly,USD thousands,SALARIES AND EMPLOYEE BENEFITS,
+EPREMAGG,Premises & fixed asset expense (YTD),Income Statement,Expense Detail,ytd,Year-to-date flow; de-cumulated to quarterly in stg_income_quarterly,USD thousands,PREMISES & FIXED ASSETS EXPENSE,
+EAMINTAN,Amortization & goodwill impairment (YTD),Income Statement,Expense Detail,ytd,Year-to-date flow; de-cumulated to quarterly in stg_income_quarterly,USD thousands,AMORT & IMPAIR LOSS AST,
+EOTHNINT,All other noninterest expense (YTD),Income Statement,Expense Detail,ytd,Year-to-date flow; de-cumulated to quarterly in stg_income_quarterly,USD thousands,ALL OTHER NONINTEREST EXPENSE,
 ELNATR,Provision for credit losses (YTD),Income Statement,Expense,ytd,Year-to-date flow; de-cumulated to quarterly in stg_income_quarterly,USD thousands,PROVISIONS FOR CREDIT LOSSES,
 IGLSEC,Realized gains/losses on securities (YTD),Income Statement,Revenue,ytd,Year-to-date flow; de-cumulated to quarterly in stg_income_quarterly,USD thousands,SECURITIES GAINS AND LOSSES,
 IBEFTAX,Income before taxes (YTD),Income Statement,Profit,ytd,Year-to-date flow; de-cumulated to quarterly in stg_income_quarterly,USD thousands,INCOME BEFORE INC TAXES & DISC,

@@ -16,6 +16,7 @@
    - 第 1–3 页:`focus_scorecard.csv`、`variance_analysis.csv`、`exception_report.csv`、`recon_rule_summary.csv`
    - 第 4 页(信用):`camels_ratings.csv`、`camels_components.csv`、`camels_metric_scores.csv`、`camels_watchlist.csv`、`credit_memo_index.csv`
    - 第 5 页(压力测试):`stress_test.csv`、`stress_exposures.csv`
+   - 第 7 页(费用预算,可选):`expense_plan_vs_actual.csv`、`expense_plan_accuracy.csv`
    - 第 6 页(回测):`output/backtest/` 下的 `backtest_cross_section_2022q4.csv`、`backtest_timeline.csv`、`credit_memo_index.csv`(和第 4 页的同名文件不是同一个,连接后改名为 `backtest_memo_index` 以免混淆)
 3. 检查数据类型:`report_date` 是 Date,`is_material` / `is_focus_bank` 是 Boolean,`pct_change` 是 Number。
 
@@ -97,6 +98,18 @@
 | 综合评分排名 | `backtest_cross_section_2022q4` | 横向条形:`composite_score`,按 `rank_composite` 排序,颜色 = `bank_group`。SVB 排在第 17 位:评级本身没认出 SVB,这是诚实的结果,要放出来 |
 | 倒闭前时间线 | `backtest_timeline`,筛选 `backtest_role = "failed"` | Columns = `quarter_label`,Rows = `short_name`,Color = `composite_rating`,Shape / Label = `svb_pattern`(EW5 亮起的季度)。Tooltip 放 `months_to_failure`、`unrealized_loss_pct_cet1`、`uninsured_deposit_pct` |
 | 回测 memo 表 | `backtest_memo_index` | 和第 4 页的评级总表一样,加 Go to URL 动作;SVB 那一行打开的就是"2023 年 1 月能写出来的 memo" |
+
+## Page 7 — Expense Plan vs Actual(费用预算 vs 实际,可选)
+
+数据:`expense_plan_vs_actual.csv`(每行 = 银行 × 季度 × 费用科目)和 `expense_plan_accuracy.csv`。金额列是 `_mm`。`is_holdout = True` 的行是 2026Q3(用来打分的那个季度),其余是滚动回测。
+
+| 图 | 数据 | 做法 |
+|---|---|---|
+| 预算 vs 实际条形图(核心图) | `expense_plan_vs_actual`,筛选 `is_holdout = True`、`line_code = "TOTAL"` | Rows = `short_name`(按 `actual_mm` 排序),Columns = `plan_mm` 和 `actual_mm` 并排(Measure Values),或用 Bullet Graph:bar = `actual_mm`,reference line = `plan_mm`。颜色 = `fav_unfav`(U 用红,F 用绿),`is_material` 的银行加粗 |
+| 科目拆解 | 同上,`line_code` ≠ "TOTAL",筛选一家银行 | 横向条形:`line_name` × `variance_mm`,正数(U)往右、负数(F)往左。Tooltip 放 `structure_events` |
+| 薪酬桥(Waterfall) | 同上,`line_code = "COMP"` | 三根柱:`plan_mm` → `volume_effect_mm`(人数)→ `rate_effect_mm`(人均薪酬)→ 实际。和第 2 页的净利润桥一样用 Gantt Bar + Running Total |
+| 预测准确度 | `expense_plan_accuracy`,筛选 `line_code = "TOTAL"` | 分组条形:Columns = `scope`(回测 / 2026Q3),Rows = `wape_pct`,Color = `method`。标题可以写 "Driver plan misses 5.7% of dollars vs 6.5% for last-quarter run rate" |
+| 回测时间线(可选) | `expense_plan_vs_actual`,`line_code = "TOTAL"`,筛选一家银行 | Columns = `report_date`,Rows = `actual_mm` 和 `plan_mm` 两条线;Q4、Q1 的季节性(年底奖金调整、年初工资税)一眼能看出来 |
 
 ---
 

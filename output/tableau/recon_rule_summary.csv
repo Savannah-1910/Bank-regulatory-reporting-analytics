@@ -13,6 +13,7 @@ IS01,Net interest income = interest inc - interest exp,Income statement identity
 IS02,Pre-tax income build,Income statement identity,identity,IBEFTAX = NIM + NONII - NONIX - ELNATR + IGLSEC,680,680,0,0,100.0
 IS03,Net income build,Income statement identity,identity,NETINC = IBEFTAX - ITAX + EXTRA - NETIMIN,680,680,0,0,100.0
 IS04,Net charge-offs = charge-offs - recoveries,Income statement identity,identity,NTLNLS = DRLNLS - CRLNLS,680,680,0,0,100.0
+IS05,Noninterest expense = sum of expense components,Income statement identity,identity,NONIX = ESAL + EPREMAGG + EAMINTAN + EOTHNINT,680,680,0,0,100.0
 LN01,Net loans = gross loans - allowance,Loan identity,identity,LNLSNET = LNLSGR - LNATRES,680,680,0,0,100.0
 LN02,Gross loans = sum of loan categories - unearned,Loan identity,identity,LNLSGR = LNRE + LNCI + LNCON + LNAG + LNDEP + LNMUNI + LNFG + LS + LNSOTHER - UNINC,680,680,0,0,100.0
 LN03,RE loans = domestic + foreign,Loan identity,identity,LNRE = LNREDOM + LNREFOR,680,680,0,0,100.0

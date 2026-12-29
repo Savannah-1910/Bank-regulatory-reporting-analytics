@@ -5,7 +5,7 @@
  "extract_start": "20170331",
  "top_n": 20,
  "record_count": 760,
- "field_count": 117,
+ "field_count": 122,
  "fields_added": [
   {
    "added_at_utc": "2026-12-04T03:59:12+00:00",
@@ -35,6 +35,16 @@
    "fields": [
     "LNRENROW",
     "LNRENROT"
+   ]
+  },
+  {
+   "added_at_utc": "2026-12-29T23:36:12+00:00",
+   "fields": [
+    "NUMEMP",
+    "ESAL",
+    "EPREMAGG",
+    "EAMINTAN",
+    "EOTHNINT"
    ]
   }
  ]

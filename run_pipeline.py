@@ -47,12 +47,15 @@ def main() -> None:
         step("7. Credit memos at each bank's evaluation date  (output/backtest/credit_memos)", credit_memo.main)
         return
 
+    import expense_plan          # noqa: E402
     import export                # noqa: E402
     import extract               # noqa: E402
     import variance_commentary   # noqa: E402
 
     if not args.skip_extract:
         step("1. Extract  (FDIC BankFind API -> data/raw)", extract.main)
+        step("1b. Extract holdout quarter for the expense plan  (-> data/raw/expense_actuals.json)",
+             expense_plan.extract_holdout)
     step("2. Load     (raw JSON -> DuckDB, data dictionary)", load.main)
     step("3. Staging + reconciliation checks + metrics  (sql/01-03)", run_sql.run_scripts, ["01", "02", "03"])
     step("4. Variance analysis  (sql/04 + driver commentary)", lambda: (run_sql.run_scripts(["04"]),
@@ -62,6 +65,7 @@ def main() -> None:
     step("7. CAMELS-style scorecard + watchlist  (sql/07)", run_sql.run_scripts, ["07"])
     step("8. Export  (Tableau CSVs + run summary)", export.main)
     step("9. Credit memos, latest quarter  (output/credit_memos)", credit_memo.main)
+    step("10. Expense plan vs actual  (output/expense_plan)", expense_plan.main)
 
 
 if __name__ == "__main__":

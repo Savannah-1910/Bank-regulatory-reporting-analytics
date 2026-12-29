@@ -1,6 +1,6 @@
 # Bank Regulatory Reporting & Credit Risk Analytics
 
-An end-to-end version of two quarterly jobs, built on public **FFIEC Call Report** data for the 20 largest U.S. banks. Steps 1–5 are what a **Controller / Regulatory Reporting** team does: get the numbers in, prove they tie, explain how they moved. Steps 6–9 are what a **credit risk analyst** does with them: stress, rate, flag and write up each bank, then check whether the method would have caught the banks that failed in 2023.
+An end-to-end version of two quarterly jobs, built on public **FFIEC Call Report** data for the 20 largest U.S. banks. Steps 1–5 are what a **Controller / Regulatory Reporting** team does: get the numbers in, prove they tie, explain how they moved. Steps 6–9 are what a **credit risk analyst** does with them: stress, rate, flag and write up each bank, then check whether the method would have caught the banks that failed in 2023. Step 10 is the **FP&A** loop on the same filings: plan next quarter's expenses, compare with what was spent, and explain the gap.
 
 1. **Ingest** the filings into a database, with a data dictionary
 2. **Reconcile** them: automated checks that totals tie to their components, ratios recompute, and nothing is missing. Failures go to an **exception report** with a severity
@@ -11,13 +11,14 @@ An end-to-end version of two quarterly jobs, built on public **FFIEC Call Report
 7. **Rate credit risk** with a CAMELS-style scorecard: a 1–5 rating per component and a composite for every bank and quarter, rating migration, and an early-warning watchlist
 8. **Backtest** the stress test and scorecard on the four banks that failed in 2023–24 and four regional banks that came under the same pressure and survived
 9. **Write a one-page credit memo** for every bank from those tables: rating and outlook, strengths and risks against peers, stress results, flags, and the questions the data cannot answer
+10. **Plan noninterest expense one quarter ahead** from headcount, comp per FTE and seasonality, score the plan against the next quarter's filings (pulled separately, so the plan cannot see them), and write a plan-vs-actual variance pack with a headcount / rate bridge for compensation
 
 | | |
 |---|---|
 | **Source** | [FDIC BankFind Suite API](https://banks.data.fdic.gov/docs/): Call Report (FFIEC 031/041) financials, institution data and structure-change history |
 | **Scope** | Top 20 U.S. insured banks by total assets (as of 2026Q2), **34 quarters** (2018Q1–2026Q2), with 2017 as the YoY base |
 | **Stack** | Python (requests, pandas), DuckDB SQL, Tableau Public |
-| **Scale** | 680 bank-quarter filings × 117 fields ≈ 79K data points; 34 check rules → 26.5K rule evaluations; 92K variances computed; 6 stress scenarios × 680 filings; 5 rated components × 680 filings; 28 credit memos |
+| **Scale** | 680 bank-quarter filings × 122 fields ≈ 83K data points; 35 check rules → 27.2K rule evaluations; 92K variances computed; 6 stress scenarios × 680 filings; 5 rated components × 680 filings; 28 credit memos; 660 one-quarter-ahead expense plans |
 
 > Run numbers come from [`output/pipeline_summary.md`](output/pipeline_summary.md), which is regenerated on every run.
 
@@ -29,14 +30,15 @@ An end-to-end version of two quarterly jobs, built on public **FFIEC Call Report
 
 ```
 FDIC BankFind API
-   │  src/extract.py      top-20 universe, 38 quarters x 117 fields, institution info, merger history
+   │  src/extract.py      top-20 universe, 38 quarters x 122 fields, institution info, merger history
+   │  src/expense_plan.py --extract   next quarter's expense lines, kept apart as the plan's holdout
    ▼
 data/raw/*.json           raw snapshot (audit trail, lets the pipeline re-run offline)
    │  src/load.py         typed tables + data dictionary (docs/data_dictionary.*)
    ▼
 DuckDB  data/bank_reporting.duckdb
    │  sql/01_staging.sql               wide + long staging, YTD -> quarterly de-cumulation
-   │  sql/02_reconciliation_checks.sql 34 rules -> recon_results, exception_report
+   │  sql/02_reconciliation_checks.sql 35 rules -> recon_results, exception_report
    │  sql/03_metrics.sql               22 metrics per bank-quarter
    │  sql/04_variance.sql              68 line items x QoQ/YoY, materiality flags
    │  src/variance_commentary.py       driver-based commentary for material moves
@@ -45,9 +47,11 @@ DuckDB  data/bank_reporting.duckdb
    │  sql/07_camels_scorecard.sql      C/A/E/L/S ratings, composite, migration, watchlist
    ▼
    │  src/credit_memo.py               one-page credit memo per bank, latest quarter
+   │  src/expense_plan.py              expense plan vs actual, rolling backtest, variance pack
    ▼
 output/tableau/*.csv  ──►  Tableau Public dashboard (Overview · Variance · Exceptions · Credit · Stress · Backtest)
 output/credit_memos/*.md
+output/expense_plan/*.md
 
 Backtest run (--backtest): top-20 snapshot + 8 backtest banks -> data/raw_backtest
    │  sql/01-03, 06-07 unchanged; sql/08_backtest.sql evaluates them
@@ -60,7 +64,7 @@ pip install -r requirements.txt
 python run_pipeline.py                 # pull from the API and rebuild everything (~25s)
 python run_pipeline.py --skip-extract  # rebuild from data/raw without network
 python run_pipeline.py --backtest      # score failed / survivor banks with the same SQL
-python -m pytest tests                 # unit tests: commentary, stress test, scorecard, credit memo
+python -m pytest tests                 # unit tests: commentary, stress test, scorecard, credit memo, expense plan
 ```
 
 ---
@@ -74,11 +78,11 @@ python -m pytest tests                 # unit tests: commentary, stress test, sc
 
 ## 2. Reconciliation & data integrity
 
-34 rules in [`sql/02_reconciliation_checks.sql`](sql/02_reconciliation_checks.sql), in 5 types:
+35 rules in [`sql/02_reconciliation_checks.sql`](sql/02_reconciliation_checks.sql), in 5 types:
 
 | Type | Rules | Example |
 |---|---|---|
-| **Identity**: a total must equal the sum of its parts (±$5K rounding) | BS01–06, LN01–06, DP01–02, IS01–04 | `ASSET = LIAB + EQTOT`; `LNLSGR = Σ loan categories − unearned income`; `SC = HTM + AFS + equity securities − HTM allowance`; debt securities = Σ 14 maturity buckets |
+| **Identity**: a total must equal the sum of its parts (±$5K rounding) | BS01–06, LN01–06, DP01–02, IS01–05 | `ASSET = LIAB + EQTOT`; `LNLSGR = Σ loan categories − unearned income`; `SC = HTM + AFS + equity securities − HTM allowance`; debt securities = Σ 14 maturity buckets; `NONIX = salaries + premises + amortization + other` |
 | **Ratio recompute**: FDIC's ratio vs our rebuild from components | RT01–04 | `CET1 ratio = CET1 capital / RWA` |
 | **Cross-period control** | XP01–02 | our YTD de-cumulation = FDIC quarterly; no missing quarters |
 | **Data quality / reasonableness** | DQ01–02, RS01–04 | required fields present, no negative balances, total assets moving more than 20% QoQ |
@@ -205,11 +209,43 @@ The top-20 records are copied from the main snapshot, so the peer set is the sam
 
 The memo gives a rating and an outlook but no credit decision (limits, amounts) and says it needs analyst review. The backtest run writes the same memo for the eight backtest banks at their evaluation dates ([index](output/backtest/credit_memos/README.md)). **[SVB's memo at 2022Q4](output/backtest/credit_memos/SIVB_2022Q4.md)**, what the template would have said in January 2023, rates it 2 with a Stable outlook and lists "liquid assets 62% of total assets" as a strength, the same blind spot as the liquidity rating. But its watchlist carries EW5 and its first question is how SVB would fund an outflow of uninsured deposits (94% of the total) while unrealized losses equal 104% of CET1. A reader who stopped at the rating would have missed it; one who read the page would not.
 
+## 10. Expense plan vs. actual
+
+[`src/expense_plan.py`](src/expense_plan.py) runs the quarterly FP&A loop on the four noninterest expense lines of Schedule RI (salaries & benefits, premises, amortization & impairment, all other) and full-time-equivalent headcount. Output: **[2026Q3 expense variance pack](output/expense_plan/2026Q3_expense_variance_pack.md)**.
+
+**The plan** uses only data up to the base quarter:
+
+| Line | Plan | Why |
+|---|---|---|
+| Salaries & benefits | planned average FTE × planned comp per FTE | headcount grows at its recent median rate; comp per FTE takes the bank's usual seasonal step into that quarter. At JPM comp per FTE rises a median 19% into Q1 (payroll taxes, stock awards) and falls 8% into Q4 (incentive true-up) |
+| Premises & equipment | last quarter × seasonal step | steady, mildly seasonal |
+| Amortization & impairment, all other | median of the last three quarters | these lines carry one-offs (goodwill impairment, FDIC special assessments, litigation); one spike should not become next quarter's plan |
+
+The rule for each line was picked on the rolling backtest below, dollar-weighted. The 2026Q3 holdout played no part in choosing it.
+
+**No look-ahead.** The snapshot in `data/raw` stops at 2026Q2. The 2026Q3 filings are pulled into a separate file (`data/raw/expense_actuals.json`) and only used to score the plan. If a later re-extract moves the snapshot forward, the module refuses the old holdout instead of scoring a plan against data it was built on. The holdout pull gets the same checks as the snapshot: components sum to total expense (IS05), de-cumulated Q3 ties to FDIC's quarterly figure (XP01), and the base quarter has not been amended since the snapshot.
+
+**Variance.** Actual − plan by line, favorable (F) / unfavorable (U) from an expense point of view, material at ≥ 5% *and* ≥ $50M. The compensation gap is split into a headcount (volume) and a comp-per-FTE (rate) effect that add up to it exactly:
+
+> *(GS, 2026Q3) Noninterest expense $1.8B vs plan $1.9B: -$97M (-5.1%), favorable. Driven by salaries & benefits -$97M F (headcount +$3M, comp per FTE -$100M).*
+
+> *(BAC, 2026Q3) Noninterest expense $13.8B vs plan $12.1B: +$1.7B (+14.0%), unfavorable. Driven by all other expense +$1.5B U. The Call Report does not break this line down further - check the bank's 10-Q for one-off items (litigation, impairment, FDIC assessments).*
+
+**How good is the plan?** The same plan is rebuilt one quarter ahead for every quarter since 2018 and scored against two baselines. Error is dollar-weighted (dollars missed / dollars spent); merger and reorganization quarters are scored separately.
+
+| Total noninterest expense | Rolling backtest, 594 organic bank-quarters | 2026Q3 holdout, 16 organic banks |
+|---|---|---|
+| Driver-based plan | **5.7%** (within ±5% in 60% of bank-quarters) | 5.1% |
+| Last quarter repeated | 6.5% | 4.9% |
+| Same quarter last year | 8.8% | 11.2% |
+
+Most of the gain is in compensation (4.7% vs 5.9% for last quarter repeated) and in the one-off lines (amortization 39% vs 61%). On the single holdout quarter the plan and the run rate are level on dollars; one quarter is a small sample, and the backtest is the better guide.
+
 ---
 
 ## Key findings
 
-**1. The filings tie out, once two reporting rules are applied.** 30 of the 34 checks pass on all 680 filings. Two identities only tied after reading the reporting instructions: loan categories are reported gross of unearned income while total loans are net of it (summing the categories alone breaks on 96 of 760 filings), and total securities include equity securities at fair value (ASU 2016-01), net of the HTM allowance (CECL). All 41 YTD de-cumulation breaks (XP01) fall in quarters where a bank merged in another charter, and each is matched to an FDIC structure event. The 67 deposit-insurance warnings (RS01, mostly HBAN and FITB before 2023) are still open.
+**1. The filings tie out, once two reporting rules are applied.** 31 of the 35 checks pass on all 680 filings. Two identities only tied after reading the reporting instructions: loan categories are reported gross of unearned income while total loans are net of it (summing the categories alone breaks on 96 of 760 filings), and total securities include equity securities at fair value (ASU 2016-01), net of the HTM allowance (CECL). All 41 YTD de-cumulation breaks (XP01) fall in quarters where a bank merged in another charter, and each is matched to an FDIC structure event. The 67 deposit-insurance warnings (RS01, mostly HBAN and FITB before 2023) are still open.
 
 **2. March 2020 shows up as a flight to cash at custody banks and brokers.** In 2020Q1 total assets jumped 48% at State Street, 24–25% at BNY and Schwab, and 22–28% at the two Morgan Stanley banks, the largest QoQ moves in the data. Deposit inflows account for most of it (BNY: deposits +$74B vs. assets +$76B; Schwab: +$46B vs. +$54B; State Street: +$76B vs. +$117B). State Street gave back 23% of its assets in 2020Q2. The extra assets also diluted leverage: Schwab's Tier 1 leverage ratio fell from 6.9% to 5.5% by 2020Q4, within 1pp of the 5% well-capitalized line.
 
@@ -221,6 +257,8 @@ The memo gives a rating and an outlook but no credit decision (limits, amounts) 
 
 **6. Rate losses alone did not single out the 2023 failures; rate losses plus run-prone deposits did.** At 2022Q4, Schwab and Bank of America had economic CET1 after a +200bp shock as weak as SVB's, but stable deposits, and survived. The CAMELS-style composite rated SVB 2, 17th weakest of 28 banks, partly because its liquidity metric counted underwater HTM bonds as liquid. The flag that combines the two, unrealized losses with more than 60% uninsured deposits (EW5), picked out all four banks that later failed, 9–25 months ahead, with 3 other banks flagged among 24. The flag was designed after the fact, so this is a check on the thresholds, not a forecast anyone made in 2022.
 
+**7. Expense overruns sit in the line the Call Report cannot explain.** In 2026Q3 the 20 banks spent $95.8B against a plan of $93.3B (+2.6%), and five breached materiality. Compensation came in under plan at 14 of 20 banks; the large overruns are in "all other expense" (BAC +$1.5B, JPM +$1.2B), which mixes technology, marketing, legal and FDIC assessments. The pack names the gap and sends the reader to the 10-Q for the item; it does not guess. One filing also shows why a plan needs the same checks as the actuals: BMO's de-cumulated Q3 "other expense" is -$1.0B: a charge of about $1.45B that its Q2 filing put in other expense sits in "amortization & goodwill impairment" in the Q3 year-to-date filing, most likely a goodwill impairment reclassified within the year. Total expense still ties; the line split does not, and the pack flags it.
+
 ---
 
 ## Limitations
@@ -230,13 +268,14 @@ The memo gives a rating and an outlook but no credit decision (limits, amounts) 
 - In merger quarters, YTD-derived lines without an FDIC quarterly equivalent (e.g. interest income, taxes) are not comparable. Those rows carry the merger in `structure_events`.
 - Fields first reported in 2018 (e.g. equity securities under ASU 2016-01) have no 2017 base, so 2018 YoY roll-ups for those parents are incomplete.
 - The backtest covers four failures and four survivors. The SVB-pattern flag (EW5) was designed after 2023, so its result is evidence that the thresholds separate these banks, not proof that the signal would have been designed in advance. First Republic's largest losses were on fixed-rate mortgage loans, which the securities-only rate shock does not mark.
+- The expense plan is rebuilt from filings, not a bank's internal budget, and Call Report expense lines are coarse. Bank-level charters leave out most of the expense base at GS and MS (broker-dealers, asset management), so their bank-subsidiary comp per FTE is volatile and the plan is weakest there.
 - The stress test shocks the securities book only. Deposit repricing, loan repricing and hedges are not in the Call Report, so the effect of rates on net interest income is not modeled, and hedged AFS positions overstate the loss. The 0.78 duration calibration absorbs part of this on average, not bank by bank. CRE loss rates are assumptions, not estimates from the data.
 
 ## Repository layout
 
 ```
 run_pipeline.py            orchestrates all steps
-src/                       config, extract, load, run_sql, variance_commentary, export, backtest, credit_memo
+src/                       config, extract, load, run_sql, variance_commentary, export, backtest, credit_memo, expense_plan
 sql/                       01_staging → 07_camels_scorecard (numbered, run in order); 08_backtest
 docs/                      data dictionary (.md/.csv), Tableau build guide (6 pages)
 data/raw/                  raw API snapshot (JSON) + FDIC field definitions
@@ -244,6 +283,7 @@ data/raw_backtest/         backtest snapshot: top-20 copy + failed / survivor ba
 output/tableau/            Tableau extracts (CSV)
 output/pipeline_summary.md numbers from the latest run
 output/credit_memos/       one memo per bank, latest quarter, with an index
+output/expense_plan/       plan-vs-actual variance pack for the holdout quarter
 output/backtest/           backtest summary and CSVs; credit_memos/ for the backtest banks
 tests/                     unit tests
 ```

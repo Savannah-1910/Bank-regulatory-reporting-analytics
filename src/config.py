@@ -125,6 +125,18 @@ VARIANCE_PCT_THRESHOLD = 0.10
 VARIANCE_AMOUNT_THRESHOLD_K = 1_000_000   # $1B expressed in $ thousands
 
 # ---------------------------------------------------------------------------
+# Expense plan vs actual (src/expense_plan.py)
+# A plan variance is material if BOTH |variance| >= PCT of plan AND >= AMOUNT.
+# Tighter than the flux thresholds: a plan is a commitment, so a 5% miss on a
+# quarter's expense base is already worth explaining.
+# Seasonal steps need at least FPA_SEASONAL_MIN_YEARS prior years; with fewer
+# the plan uses the plain run rate for that line.
+# ---------------------------------------------------------------------------
+FPA_VARIANCE_PCT_THRESHOLD = 0.05
+FPA_VARIANCE_AMOUNT_THRESHOLD_K = 50_000    # $50M expressed in $ thousands
+FPA_SEASONAL_MIN_YEARS = 2
+
+# ---------------------------------------------------------------------------
 # Call Report fields to extract.
 # code: (business_name, statement, category, period_type)
 #   period_type:
@@ -216,6 +228,9 @@ FIELDS = {
     "EQTOT":    ("Total equity capital (incl. minority interest)", "Balance Sheet", "Equity", "point_in_time"),
     "EQ":       ("Bank equity capital", "Balance Sheet", "Equity", "point_in_time"),
     "EQCONSUB": ("Minority interest in consolidated subs", "Balance Sheet", "Equity", "point_in_time"),
+    # ---- Headcount (Schedule RI Memorandum 1): full-time equivalent employees at quarter end.
+    # A count, not dollars - see FIELD_UNITS.
+    "NUMEMP":   ("Full-time equivalent employees", "Operating", "Headcount", "point_in_time"),
     # ---- Asset quality (point in time)
     "P3ASSET":  ("Loans 30-89 days past due", "Asset Quality", "Delinquency", "point_in_time"),
     "P9ASSET":  ("Loans 90+ days past due", "Asset Quality", "Delinquency", "point_in_time"),
@@ -232,6 +247,11 @@ FIELDS = {
     "NIM":      ("Net interest income (YTD)", "Income Statement", "Revenue", "ytd"),
     "NONII":    ("Noninterest income (YTD)", "Income Statement", "Revenue", "ytd"),
     "NONIX":    ("Noninterest expense (YTD)", "Income Statement", "Expense", "ytd"),
+    # Noninterest expense by component (Schedule RI items 7.a-7.d): the expense plan's lines
+    "ESAL":     ("Salaries & employee benefits (YTD)", "Income Statement", "Expense Detail", "ytd"),
+    "EPREMAGG": ("Premises & fixed asset expense (YTD)", "Income Statement", "Expense Detail", "ytd"),
+    "EAMINTAN": ("Amortization & goodwill impairment (YTD)", "Income Statement", "Expense Detail", "ytd"),
+    "EOTHNINT": ("All other noninterest expense (YTD)", "Income Statement", "Expense Detail", "ytd"),
     "ELNATR":   ("Provision for credit losses (YTD)", "Income Statement", "Expense", "ytd"),
     "IGLSEC":   ("Realized gains/losses on securities (YTD)", "Income Statement", "Revenue", "ytd"),
     "IBEFTAX":  ("Income before taxes (YTD)", "Income Statement", "Profit", "ytd"),
@@ -265,3 +285,6 @@ FIELDS = {
 }
 
 ID_FIELDS = ["CERT", "REPDTE", "NAMEFULL"]
+
+# Fields whose unit is not USD thousands (the data dictionary default for non-ratio fields)
+FIELD_UNITS = {"NUMEMP": "employees (FTE)"}

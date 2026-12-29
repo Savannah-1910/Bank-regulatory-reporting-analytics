@@ -2,7 +2,7 @@
 
 Source: FDIC BankFind Suite API (`/financials`). Dollar amounts are in **USD thousands** as published by FDIC.
 
-117 fields extracted. `period_type` matters: income-statement fields in the Call Report are **year-to-date**, so they must be de-cumulated before any quarter-over-quarter comparison.
+122 fields extracted. `period_type` matters: income-statement fields in the Call Report are **year-to-date**, so they must be de-cumulated before any quarter-over-quarter comparison.
 
 ## Balance Sheet
 
@@ -85,6 +85,12 @@ Source: FDIC BankFind Suite API (`/financials`). Dollar amounts are in **USD tho
 | `EQ` | Bank equity capital | Equity | point_in_time | Equity capital |
 | `EQCONSUB` | Minority interest in consolidated subs | Equity | point_in_time | MINOR INT IN CONSOL SUBS-EQ |
 
+## Operating
+
+| Field | Business name | Category | Period type | FDIC title |
+|---|---|---|---|---|
+| `NUMEMP` | Full-time equivalent employees | Headcount | point_in_time | NUMBER OF FULL TIME EMPLOYEES |
+
 ## Asset Quality
 
 | Field | Business name | Category | Period type | FDIC title |
@@ -116,6 +122,10 @@ Source: FDIC BankFind Suite API (`/financials`). Dollar amounts are in **USD tho
 | `NIM` | Net interest income (YTD) | Revenue | ytd | NET INTEREST INCOME |
 | `NONII` | Noninterest income (YTD) | Revenue | ytd | TOTAL NONINTEREST INCOME |
 | `NONIX` | Noninterest expense (YTD) | Expense | ytd | TOTAL NONINTEREST EXPENSE |
+| `ESAL` | Salaries & employee benefits (YTD) | Expense Detail | ytd | SALARIES AND EMPLOYEE BENEFITS |
+| `EPREMAGG` | Premises & fixed asset expense (YTD) | Expense Detail | ytd | PREMISES & FIXED ASSETS EXPENSE |
+| `EAMINTAN` | Amortization & goodwill impairment (YTD) | Expense Detail | ytd | AMORT & IMPAIR LOSS AST |
+| `EOTHNINT` | All other noninterest expense (YTD) | Expense Detail | ytd | ALL OTHER NONINTEREST EXPENSE |
 | `ELNATR` | Provision for credit losses (YTD) | Expense | ytd | PROVISIONS FOR CREDIT LOSSES |
 | `IGLSEC` | Realized gains/losses on securities (YTD) | Revenue | ytd | SECURITIES GAINS AND LOSSES |
 | `IBEFTAX` | Income before taxes (YTD) | Profit | ytd | INCOME BEFORE INC TAXES & DISC |

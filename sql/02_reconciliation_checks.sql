@@ -44,6 +44,7 @@ SELECT * FROM (VALUES
  ('IS02', 'Pre-tax income build',                             'Income statement identity','IBEFTAX = NIM + NONII - NONIX - ELNATR + IGLSEC',                      'identity',  5.0),
  ('IS03', 'Net income build',                                 'Income statement identity','NETINC = IBEFTAX - ITAX + EXTRA - NETIMIN',                            'identity',  5.0),
  ('IS04', 'Net charge-offs = charge-offs - recoveries',       'Income statement identity','NTLNLS = DRLNLS - CRLNLS',                                             'identity',  5.0),
+ ('IS05', 'Noninterest expense = sum of expense components',  'Income statement identity','NONIX = ESAL + EPREMAGG + EAMINTAN + EOTHNINT',                       'identity',  5.0),
  ('XP01', 'YTD de-cumulation ties to FDIC quarterly',         'Cross-period control',   'YTD(q) - YTD(q-1) = FDIC quarterly field (NETINCQ, NIMQ, NONIIQ, NONIXQ, ELNATQ, NTLNLSQ)', 'control', 5.0),
  ('XP02', 'No missing quarters',                              'Cross-period control',   'Every bank reports every quarter in the analysis window',                'quality',   NULL),
  ('RT01', 'CET1 ratio recomputes',                            'Ratio recompute',        'IDT1CER = RBCT1C / RWAJ',                                                'ratio',     0.01),
@@ -108,6 +109,10 @@ identity AS (
     UNION ALL SELECT 'IS03', cert, report_date, NULL, NETINC,
            IBEFTAX - ITAX + coalesce(EXTRA,0) - coalesce(NETIMIN,0) FROM s
     UNION ALL SELECT 'IS04', cert, report_date, NULL, NTLNLS, DRLNLS - CRLNLS FROM s
+    -- Expense components were added to the snapshot later; skip rows that do not carry them
+    -- (e.g. an older backtest snapshot) instead of failing them
+    UNION ALL SELECT 'IS05', cert, report_date, NULL, NONIX,
+           ESAL + EPREMAGG + coalesce(EAMINTAN,0) + EOTHNINT FROM s WHERE ESAL IS NOT NULL
 ),
 
 -- ---------------------------------------------------------------------------

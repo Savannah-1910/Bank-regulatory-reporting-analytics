@@ -13,7 +13,7 @@ import pandas as pd
 import yaml
 
 from config import (AOCI_IN_CET1, BACKTEST_BANKS, BANK_LABELS, DB_PATH,
-                    DOCS_DIR, FIELDS, FOCUS_CERT, RAW_DIR, SCOPE)
+                    DOCS_DIR, FIELD_UNITS, FIELDS, FOCUS_CERT, RAW_DIR, SCOPE)
 
 
 def load_financials(con: duckdb.DuckDBPyConnection) -> int:
@@ -114,7 +114,7 @@ def build_data_dictionary(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
             "category": category,
             "period_type": period_type,
             "period_note": period_desc[period_type],
-            "unit": "percent" if period_type == "ratio_pct" else "USD thousands",
+            "unit": FIELD_UNITS.get(code, "percent" if period_type == "ratio_pct" else "USD thousands"),
             "fdic_title": (meta.get("title") or "").strip(),
             "fdic_description": " ".join((meta.get("description") or "").split()),
         })
