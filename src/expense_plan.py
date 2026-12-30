@@ -513,6 +513,59 @@ def write_memo(plan, bridge, acc, comm, banks, info) -> str | None:
     return path.name
 
 
+def export_dashboard_extracts(plan, bridge, acc, banks) -> None:
+    """Small, pre-shaped CSVs for the Tableau Expense Plan page (holdout quarter only).
+
+    Shaped so the workbook needs no filters or table calcs:
+      expense_page_banks.csv    one row per bank: plan, actual, variance, labels
+      expense_page_bridge.csv   compensation variance waterfall (headcount, pay rate, total),
+                                one row per bank x step, with the
+                                bar's start and size precomputed (they add across banks,
+                                so any selection of banks still draws a valid waterfall)
+      expense_page_accuracy.csv total-expense error by method, backtest vs holdout
+    """
+    h = plan[plan.is_holdout]
+    if h.empty:
+        return
+    hq = h["quarter_label"].iloc[0]
+    tot = h[h.line_code == "TOTAL"].merge(banks, on="cert")
+    pd.DataFrame({
+        "bank": tot.short_name, "peer_group": tot.peer_group,
+        "plan_mm": tot.driver_plan / 1e3, "actual_mm": tot.actual / 1e3,
+        "variance_mm": tot.variance / 1e3, "variance_pct": tot.variance_pct,
+        "direction": np.where(tot.variance > 0, "Over plan", "Under plan"),
+        "threshold": np.where(tot.is_material, "Outside threshold", "Within threshold"),
+        "merger_reorg": np.where(tot.is_inorganic, "Merger / reorg", ""),
+    }).to_csv(TABLEAU_DIR / "expense_page_banks.csv", index=False)
+
+    b = bridge[bridge.is_holdout].merge(banks, on="cert")
+    rows = []
+    for r in b.itertuples():
+        # Variance only, from zero: plan and actual comp are ~50x the effects, so a
+        # plan -> actual waterfall on a zero-based axis hides the two bars that matter.
+        vol, rate = r.volume_effect, r.rate_effect
+        for order, step, start, size, kind in [
+                (1, "Headcount", 0.0, vol, "Effect"),
+                (2, "Pay rate", vol, rate, "Effect"),
+                (3, "Total", 0.0, vol + rate, "Total")]:
+            rows.append({"bank": r.short_name, "step_order": order, "step": f"{order}. {step}",
+                         "bar_start_mm": start / 1e3, "bar_size_mm": size / 1e3,
+                         "bar_type": kind if kind == "Total" else
+                                     ("Increase" if size > 0 else "Decrease")})
+    pd.DataFrame(rows).to_csv(TABLEAU_DIR / "expense_page_bridge.csv", index=False)
+
+    a = acc[(acc.line_code == "TOTAL") & acc.scope.isin(
+        ["Rolling backtest, organic quarters", "Holdout quarter, organic"])]
+    short = {"driver_plan": "Driver plan", "run_rate": "Run-rate",
+             "seasonal_naive": "Same qtr last year"}
+    pd.DataFrame({
+        "method": a.method.map({v: short[k] for k, v in METHODS.items()}),
+        "period": np.where(a.scope.str.startswith("Rolling"), "Backtest 2018-" + str(int(hq[:4])),
+                           "Holdout " + hq),
+        "error_pct": a.wape_pct / 100,
+    }).to_csv(TABLEAU_DIR / "expense_page_accuracy.csv", index=False)
+
+
 # ---------------------------------------------------------------------------
 def main() -> None:
     with duckdb.connect(str(DB_PATH)) as con:
@@ -549,6 +602,7 @@ def main() -> None:
                           "volume_effect": "volume_effect_mm", "rate_effect": "rate_effect_mm"})
          .to_csv(TABLEAU_DIR / "expense_plan_vs_actual.csv", index=False))
     acc.to_csv(TABLEAU_DIR / "expense_plan_accuracy.csv", index=False)
+    export_dashboard_extracts(plan, bridge, acc, banks)
 
     memo = write_memo(plan, bridge, acc, comm, banks, info)
     n_bt = int(((~plan.is_holdout) & (plan.line_code == "TOTAL")).sum())

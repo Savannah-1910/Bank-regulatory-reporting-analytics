@@ -1,0 +1,7 @@
+method,period,error_pct
+Driver plan,Backtest 2018-2026,0.05656228204975273
+Run-rate,Backtest 2018-2026,0.06539247296421102
+Same qtr last year,Backtest 2018-2026,0.08849962462371617
+Driver plan,Holdout 2026Q3,0.050895557329904605
+Run-rate,Holdout 2026Q3,0.049300562058983026
+Same qtr last year,Holdout 2026Q3,0.1122645391884435
