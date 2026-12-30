@@ -15,3 +15,9 @@ venv/
 
 # Local notes (not part of the project)
 docs/interview_notes_zh.md
+
+# Personal files copied into this folder, not part of the project
+/*.xlsx
+/resumes/
+/resume_edit/
+/sanctions-screening-control/
