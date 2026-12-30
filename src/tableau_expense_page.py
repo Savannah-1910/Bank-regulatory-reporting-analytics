@@ -12,13 +12,14 @@ Tableau Public cannot save workbooks locally, so this file is the local copy: op
 Tableau Public, check it, then copy the sheets into the published workbook (or publish it
 on its own) with File > Save to Tableau Public.
 
-    python src/tableau_expense_page.py      # -> output/tableau/expense_plan_page.twb
+    python src/tableau_expense_page.py      # -> output/tableau/Bank Expense Plan vs Actual.twb
 """
 from xml.sax.saxutils import escape, quoteattr
 
 from config import TABLEAU_DIR
 
-OUT = TABLEAU_DIR / "expense_plan_page.twb"
+# The file name is the name the workbook gets on Tableau Public.
+OUT = TABLEAU_DIR / "Bank Expense Plan vs Actual.twb"
 DIR = TABLEAU_DIR.as_posix()
 
 # datasource name -> (caption, csv file, [(column, datatype, role, type, default_format)])
@@ -256,22 +257,24 @@ def build() -> str:
       <style />
       <size maxheight='1000' maxwidth='1200' minheight='1000' minwidth='1200' />
       <zones>
+        <!-- is-fixed / fixed-size (px): without them Tableau sizes the rows itself and
+             squeezes the bottom row; the bank chart takes whatever height is left. -->
         <zone h='100000' id='1' type-v2='layout-basic' w='100000' x='0' y='0'>
           <zone h='98000' id='2' param='vert' type-v2='layout-flow' w='98000' x='1000' y='1000'>
-            <zone h='6000' id='3' type-v2='text' w='98000' x='1000' y='1000'>
+            <zone fixed-size='80' h='6000' id='3' is-fixed='true' type-v2='text' w='98000' x='1000' y='1000'>
               <formatted-text>
                 <run bold='true' fontsize='18'>Noninterest Expense: 2026Q3 Plan vs. Actual</run>
                 <run>Æ&#10;</run>
                 <run fontcolor='#666666' fontsize='10'>Plan built from filings through 2026Q2. 20 largest U.S. banks, bank charters only.</run>
               </formatted-text>
             </zone>
-            <zone h='50000' id='4' name='Plan vs Actual by Bank' w='98000' x='1000' y='7000' />
-            <zone h='42000' id='5' param='horz' type-v2='layout-flow' w='98000' x='1000' y='57000'>
-              <zone h='42000' id='6' name='Compensation Bridge' w='48000' x='1000' y='57000' />
-              <zone h='42000' id='7' param='vert' type-v2='layout-flow' w='50000' x='49000' y='57000'>
-                <zone h='8000' id='8' mode='dropdown' name='Compensation Bridge' param='[{g}].[none:bank:nk]' type-v2='filter' w='50000' x='49000' y='57000' />
-                <zone h='34000' id='9' name='Plan Accuracy' w='50000' x='49000' y='65000' />
+            <zone h='44000' id='4' name='Plan vs Actual by Bank' w='98000' x='1000' y='7000' />
+            <zone fixed-size='420' h='48000' id='5' is-fixed='true' param='horz' type-v2='layout-flow' w='98000' x='1000' y='51000'>
+              <zone h='48000' id='7' param='vert' type-v2='layout-flow' w='48000' x='1000' y='51000'>
+                <zone fixed-size='50' h='6000' id='8' is-fixed='true' mode='dropdown' name='Compensation Bridge' param='[{g}].[none:bank:nk]' type-v2='filter' w='48000' x='1000' y='51000' />
+                <zone h='42000' id='6' name='Compensation Bridge' w='48000' x='1000' y='57000' />
               </zone>
+              <zone h='48000' id='9' name='Plan Accuracy' w='50000' x='49000' y='51000' />
             </zone>
           </zone>
         </zone>

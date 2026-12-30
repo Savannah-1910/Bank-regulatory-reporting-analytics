@@ -16,7 +16,7 @@
    - 第 1–3 页:`focus_scorecard.csv`、`variance_analysis.csv`、`exception_report.csv`、`recon_rule_summary.csv`
    - 第 4 页(信用):`camels_ratings.csv`、`camels_components.csv`、`camels_metric_scores.csv`、`camels_watchlist.csv`、`credit_memo_index.csv`
    - 第 5 页(压力测试):`stress_test.csv`、`stress_exposures.csv`
-   - 第 7 页(费用预算,可选):`expense_plan_vs_actual.csv`、`expense_plan_accuracy.csv`
+   - 第 7 页(费用预算):单独的工作簿,由脚本生成,见下面 Page 7
    - 第 6 页(回测):`output/backtest/` 下的 `backtest_cross_section_2022q4.csv`、`backtest_timeline.csv`、`credit_memo_index.csv`(和第 4 页的同名文件不是同一个,连接后改名为 `backtest_memo_index` 以免混淆)
 3. 检查数据类型:`report_date` 是 Date,`is_material` / `is_focus_bank` 是 Boolean,`pct_change` 是 Number。
 
@@ -99,12 +99,26 @@
 | 倒闭前时间线 | `backtest_timeline`,筛选 `backtest_role = "failed"` | Columns = `quarter_label`,Rows = `short_name`,Color = `composite_rating`,Shape / Label = `svb_pattern`(EW5 亮起的季度)。Tooltip 放 `months_to_failure`、`unrealized_loss_pct_cet1`、`uninsured_deposit_pct` |
 | 回测 memo 表 | `backtest_memo_index` | 和第 4 页的评级总表一样,加 Go to URL 动作;SVB 那一行打开的就是"2023 年 1 月能写出来的 memo" |
 
-## Page 7 — Expense Plan vs Actual(费用预算 vs 实际,可选)
+## Page 7 — Expense Plan vs Actual(费用预算 vs 实际)
 
-数据:`expense_plan_vs_actual.csv`(每行 = 银行 × 季度 × 费用科目)和 `expense_plan_accuracy.csv`。金额列是 `_mm`。`is_holdout = True` 的行是 2026Q3(用来打分的那个季度),其余是滚动回测。
+已发布:**[Bank Expense Plan vs Actual](https://public.tableau.com/app/profile/savannah.bai/viz/BankExpensePlanvsActual/ExpensePlan)**。这一页是单独的工作簿,不用手搭:
+
+```
+python src/expense_plan.py           # 写 output/tableau/expense_page_*.csv
+python src/tableau_expense_page.py   # 写 output/tableau/Bank Expense Plan vs Actual.twb(装了 tableauhyperapi 还会写 .hyper)
+```
+
+用 Tableau Public 打开 .twb,**File → Save to Tableau Public**。Tableau Public 用文件名当作品名。.twb 和 .hyper 里有本机路径,不进 git。
 
 | 图 | 数据 | 做法 |
 |---|---|---|
+| Plan vs Actual by Bank | `expense_page_banks.csv` | Rows = `bank`(按 `variance_mm` 降序),Columns = `variance_mm`,颜色 = `direction`(超支红、节省绿),标签 = `variance_pct` |
+| Compensation Bridge | `expense_page_bridge.csv` | Gantt Bar:Rows = `step`,Columns = `bar_start_mm`,Size 和标签 = `bar_size_mm`。只画差异(人数 → 人均薪酬 → 合计),从 0 开始:预算和实际薪酬是差异的约 50 倍,从 0 画预算到实际会看不见中间两根。起点和长度在 CSV 里算好了,多家银行相加仍是一座正确的桥,所以右上角的银行筛选不需要表计算 |
+| Plan Accuracy | `expense_page_accuracy.csv` | Rows = `method`,Columns = `period` / `error_pct`,颜色 = `method`。误差按金额加权(少算或多算的金额 / 实际花费) |
+
+看板 1200 × 1000:标题行固定 80px,底部一行固定 420px(`is-fixed`),银行图占剩下的高度。不固定的话 Tableau 会自己分配高度,把底部压扁。
+
+---|---|---|
 | 预算 vs 实际条形图(核心图) | `expense_plan_vs_actual`,筛选 `is_holdout = True`、`line_code = "TOTAL"` | Rows = `short_name`(按 `actual_mm` 排序),Columns = `plan_mm` 和 `actual_mm` 并排(Measure Values),或用 Bullet Graph:bar = `actual_mm`,reference line = `plan_mm`。颜色 = `fav_unfav`(U 用红,F 用绿),`is_material` 的银行加粗 |
 | 科目拆解 | 同上,`line_code` ≠ "TOTAL",筛选一家银行 | 横向条形:`line_name` × `variance_mm`,正数(U)往右、负数(F)往左。Tooltip 放 `structure_events` |
 | 薪酬桥(Waterfall) | 同上,`line_code = "COMP"` | 三根柱:`plan_mm` → `volume_effect_mm`(人数)→ `rate_effect_mm`(人均薪酬)→ 实际。和第 2 页的净利润桥一样用 Gantt Bar + Running Total |

@@ -25,3 +25,4 @@ docs/interview_notes_zh.md
 # Tableau workbook and extracts built by src/tableau_expense_page.py (machine-specific paths)
 output/tableau/*.twb
 output/tableau/*.hyper
+output/tableau/~*.twbr

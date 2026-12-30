@@ -50,6 +50,7 @@ DuckDB  data/bank_reporting.duckdb
    │  src/expense_plan.py              expense plan vs actual, rolling backtest, variance pack
    ▼
 output/tableau/*.csv  ──►  Tableau Public dashboard (Overview · Variance · Exceptions · Credit · Stress · Backtest)
+                         + Bank Expense Plan vs Actual (built by src/tableau_expense_page.py)
 output/credit_memos/*.md
 output/expense_plan/*.md
 
@@ -123,7 +124,7 @@ Flow ratios use the **single quarter, annualized**, over a 2-point average balan
 
 `fct_peer_benchmark` gives every bank, quarter and metric a peer median, P25/P75, peer-group median, rank and a direction-aware percentile (100 = best). `fct_focus_scorecard` is JPM's latest-quarter scorecard.
 
-Tableau Public dashboard: **[JPM Peer Benchmark](https://public.tableau.com/app/profile/savannah.bai/viz/JPMPeerBenchmark/Overview)**, six pages: Overview, Variance, Exceptions, Credit Risk, Stress Test and Backtest. On the Credit Risk and Backtest pages, clicking a bank opens its credit memo on GitHub. Build steps are in [`docs/tableau_guide.md`](docs/tableau_guide.md).
+Tableau Public dashboard: **[JPM Peer Benchmark](https://public.tableau.com/app/profile/savannah.bai/viz/JPMPeerBenchmark/Overview)**, six pages: Overview, Variance, Exceptions, Credit Risk, Stress Test and Backtest. On the Credit Risk and Backtest pages, clicking a bank opens its credit memo on GitHub. Build steps are in [`docs/tableau_guide.md`](docs/tableau_guide.md). The expense plan has its own workbook, **[Bank Expense Plan vs Actual](https://public.tableau.com/app/profile/savannah.bai/viz/BankExpensePlanvsActual/ExpensePlan)** (see [section 10](#10-expense-plan-vs-actual)).
 
 
 ## 6. Stress test
@@ -241,6 +242,8 @@ The rule for each line was picked on the rolling backtest below, dollar-weighted
 
 Most of the gain is in compensation (4.7% vs 5.9% for last quarter repeated) and in the one-off lines (amortization 39% vs 61%). On the single holdout quarter the plan and the run rate are level on dollars; one quarter is a small sample, and the backtest is the better guide.
 
+Tableau Public: **[Bank Expense Plan vs Actual](https://public.tableau.com/app/profile/savannah.bai/viz/BankExpensePlanvsActual/ExpensePlan)**, one page: each bank's 2026Q3 variance vs plan, the compensation variance split into headcount and pay rate (filter by bank), and plan error by method. [`src/tableau_expense_page.py`](src/tableau_expense_page.py) writes the workbook from the `expense_page_*.csv` extracts; with the optional `tableauhyperapi` package it also builds the extracts, so the workbook opens straight in Tableau Public.
+
 ---
 
 ## Key findings
@@ -277,7 +280,7 @@ Most of the gain is in compensation (4.7% vs 5.9% for last quarter repeated) and
 run_pipeline.py            orchestrates all steps
 src/                       config, extract, load, run_sql, variance_commentary, export, backtest, credit_memo, expense_plan
 sql/                       01_staging → 07_camels_scorecard (numbered, run in order); 08_backtest
-docs/                      data dictionary (.md/.csv), Tableau build guide (6 pages)
+docs/                      data dictionary (.md/.csv), Tableau build guide (7 pages)
 data/raw/                  raw API snapshot (JSON) + FDIC field definitions
 data/raw_backtest/         backtest snapshot: top-20 copy + failed / survivor banks
 output/tableau/            Tableau extracts (CSV)
