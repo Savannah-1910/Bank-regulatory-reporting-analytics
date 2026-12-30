@@ -219,7 +219,7 @@ The memo gives a rating and an outlook but no credit decision (limits, amounts) 
 |---|---|---|
 | Salaries & benefits | planned average FTE × planned comp per FTE | headcount grows at its recent median rate; comp per FTE takes the bank's usual seasonal step into that quarter. At JPM comp per FTE rises a median 19% into Q1 (payroll taxes, stock awards) and falls 8% into Q4 (incentive true-up) |
 | Premises & equipment | last quarter × seasonal step | steady, mildly seasonal |
-| Amortization & impairment, all other | median of the last three quarters | these lines carry one-offs (goodwill impairment, FDIC special assessments, litigation); one spike should not become next quarter's plan |
+| Amortization & impairment, other expense | median of the last three quarters | these lines carry one-offs (goodwill impairment, FDIC special assessments, litigation); one spike should not become next quarter's plan |
 
 The rule for each line was picked on the rolling backtest below, dollar-weighted. The 2026Q3 holdout played no part in choosing it.
 
@@ -227,9 +227,9 @@ The rule for each line was picked on the rolling backtest below, dollar-weighted
 
 **Variance.** Actual − plan by line, favorable (F) / unfavorable (U) from an expense point of view, material at ≥ 5% *and* ≥ $50M. The compensation gap is split into a headcount (volume) and a comp-per-FTE (rate) effect that add up to it exactly:
 
-> *(GS, 2026Q3) Noninterest expense $1.8B vs plan $1.9B: -$97M (-5.1%), favorable. Driven by salaries & benefits -$97M F (headcount +$3M, comp per FTE -$100M).*
+> *(GS, 2026Q3) Expense $1.8B vs plan $1.9B, $97M under (5.1%). Mainly salaries & benefits $97M under (headcount +$3M, pay rate -$100M).*
 
-> *(BAC, 2026Q3) Noninterest expense $13.8B vs plan $12.1B: +$1.7B (+14.0%), unfavorable. Driven by all other expense +$1.5B U. The Call Report does not break this line down further - check the bank's 10-Q for one-off items (litigation, impairment, FDIC assessments).*
+> *(BAC, 2026Q3) Expense $13.8B vs plan $12.1B, $1.7B over (14.0%). Mainly other expense $1.5B over. The Call Report has no further breakdown; check the 10-Q for one-time items.*
 
 **How good is the plan?** The same plan is rebuilt one quarter ahead for every quarter since 2018 and scored against two baselines. Error is dollar-weighted (dollars missed / dollars spent); merger and reorganization quarters are scored separately.
 
@@ -257,7 +257,7 @@ Most of the gain is in compensation (4.7% vs 5.9% for last quarter repeated) and
 
 **6. Rate losses alone did not single out the 2023 failures; rate losses plus run-prone deposits did.** At 2022Q4, Schwab and Bank of America had economic CET1 after a +200bp shock as weak as SVB's, but stable deposits, and survived. The CAMELS-style composite rated SVB 2, 17th weakest of 28 banks, partly because its liquidity metric counted underwater HTM bonds as liquid. The flag that combines the two, unrealized losses with more than 60% uninsured deposits (EW5), picked out all four banks that later failed, 9–25 months ahead, with 3 other banks flagged among 24. The flag was designed after the fact, so this is a check on the thresholds, not a forecast anyone made in 2022.
 
-**7. Expense overruns sit in the line the Call Report cannot explain.** In 2026Q3 the 20 banks spent $95.8B against a plan of $93.3B (+2.6%), and five breached materiality. Compensation came in under plan at 14 of 20 banks; the large overruns are in "all other expense" (BAC +$1.5B, JPM +$1.2B), which mixes technology, marketing, legal and FDIC assessments. The pack names the gap and sends the reader to the 10-Q for the item; it does not guess. One filing also shows why a plan needs the same checks as the actuals: BMO's de-cumulated Q3 "other expense" is -$1.0B: a charge of about $1.45B that its Q2 filing put in other expense sits in "amortization & goodwill impairment" in the Q3 year-to-date filing, most likely a goodwill impairment reclassified within the year. Total expense still ties; the line split does not, and the pack flags it.
+**7. Expense overruns sit in the line the Call Report cannot explain.** In 2026Q3 the 20 banks spent $95.8B against a plan of $93.3B (+2.6%), and five breached materiality. Compensation came in under plan at 14 of 20 banks; the large overruns are in "other expense" (BAC +$1.5B, JPM +$1.2B), which mixes technology, marketing, legal and FDIC assessments. The pack names the gap and sends the reader to the 10-Q for the item; it does not guess. One filing also shows why a plan needs the same checks as the actuals: BMO's de-cumulated Q3 "other expense" is -$1.0B: a charge of about $1.45B that its Q2 filing put in other expense sits in "amortization & goodwill impairment" in the Q3 year-to-date filing, most likely a goodwill impairment reclassified within the year. Total expense still ties; the line split does not, and the pack flags it.
 
 ---
 

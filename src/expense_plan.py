@@ -71,7 +71,7 @@ LINES = [
     ("COMP",  "ESAL",     "Salaries & benefits", "drivers"),
     ("PREM",  "EPREMAGG", "Premises & equipment", "seasonal"),
     ("AMORT", "EAMINTAN", "Amortization & impairment", "median3"),
-    ("OTHER", "EOTHNINT", "All other expense", "median3"),
+    ("OTHER", "EOTHNINT", "Other expense", "median3"),
 ]
 LINE_NAME = {code: name for code, _, name, _ in LINES} | {"TOTAL": "Noninterest expense"}
 HOLDOUT_FIELDS = ["NONIX", "NONIXQ", "NIM", "NONII", "NUMEMP"] + [f for _, f, _, _ in LINES]
@@ -175,10 +175,9 @@ def load_history(con) -> tuple[pd.DataFrame, dict]:
         ident = (t["NONIX"] - t[[f for _, f, _, _ in LINES]].sum(axis=1)).abs()
         ctrl = (row["NONIX"] - t["NONIXQ"]).abs() if same_year else pd.Series(0, index=t.index)
         info["holdout_checks"] = [
-            ("IS05 on holdout: NONIX = sum of expense components", int((ident <= 5).sum()), len(t)),
-            ("XP01 on holdout: YTD(Q) - YTD(Q-1) = FDIC NONIXQ", int((ctrl <= 5).sum()), len(t)),
-            ("Base quarter unchanged since snapshot (no amendment)",
-             len(t) - len(info["amended_banks"]), len(t)),
+            ("Expense lines sum to total expense (IS05)", int((ident <= 5).sum()), len(t)),
+            ("Quarter derived from YTD matches FDIC quarterly expense (XP01)", int((ctrl <= 5).sum()), len(t)),
+            ("Base quarter unchanged since the snapshot", len(t) - len(info["amended_banks"]), len(t)),
         ]
 
     hist["report_date"] = pd.to_datetime(hist["report_date"]).dt.date
@@ -336,16 +335,17 @@ def fmt_money(k: float, signed: bool = True) -> str:
     return f"{sign}${a / 1e3:,.0f}M"
 
 
-def line_phrase(code: str, var: float) -> str:
-    return f"{LINE_NAME[code].lower()} {fmt_money(var)} {'U' if var > 0 else 'F'}"
+def over_under(var: float) -> str:
+    """'$1.5B over' / '$97M under'."""
+    return f"{fmt_money(var, False)} {'over' if var > 0 else 'under'}"
 
 
 def bank_commentary(lines: pd.DataFrame, bridge: pd.Series | None) -> str:
-    """One paragraph per bank: total vs plan, then the lines that explain it."""
+    """A few short sentences per bank: total vs plan, then the lines behind it."""
     tot = lines.set_index("line_code").loc["TOTAL"]
-    verdict = ("unfavorable" if tot.variance > 0 else "favorable") if tot.is_material else "within tolerance"
-    text = (f"Noninterest expense {fmt_money(tot.actual, False)} vs plan {fmt_money(tot.driver_plan, False)}: "
-            f"{fmt_money(tot.variance)} ({tot.variance_pct:+.1%}), {verdict}.")
+    text = (f"Expense {fmt_money(tot.actual, False)} vs plan {fmt_money(tot.driver_plan, False)}, "
+            f"{over_under(tot.variance)} ({abs(tot.variance_pct):.1%})")
+    text += "." if tot.is_material else ", within threshold."
     comps = lines[lines.line_code != "TOTAL"].copy()
     comps["abs"] = comps["variance"].abs()
     same = comps[comps["variance"] * tot.variance > 0].sort_values("abs", ascending=False)
@@ -355,20 +355,20 @@ def bank_commentary(lines: pd.DataFrame, bridge: pd.Series | None) -> str:
         for r in same.head(2).itertuples():
             if r.abs < 0.10 * abs(tot.variance) and parts:
                 break
-            phrase = line_phrase(r.line_code, r.variance)
+            part = f"{LINE_NAME[r.line_code].lower()} {over_under(r.variance)}"
             if r.line_code == "COMP" and bridge is not None:
-                phrase += (f" (headcount {fmt_money(bridge.volume_effect)}, "
-                           f"comp per FTE {fmt_money(bridge.rate_effect)})")
-            parts.append(phrase)
-        text += " Driven by " + " and ".join(parts)
+                part += (f" (headcount {fmt_money(bridge.volume_effect)}, "
+                         f"pay rate {fmt_money(bridge.rate_effect)})")
+            parts.append(part)
+        text += " Mainly " + " and ".join(parts)
         if not opp.empty and opp.iloc[0]["abs"] >= 0.10 * abs(tot.variance):
-            text += ", partly offset by " + line_phrase(opp.iloc[0].line_code, opp.iloc[0].variance)
+            o = opp.iloc[0]
+            text += f"; {LINE_NAME[o.line_code].lower()} {over_under(o.variance)}"
         text += "."
         if same.iloc[0].line_code in ("OTHER", "AMORT") and tot.is_material:
-            text += (" The Call Report does not break this line down further - check the bank's "
-                     "10-Q for one-off items (litigation, impairment, FDIC assessments).")
+            text += " The Call Report has no further breakdown; check the 10-Q for one-time items."
     if isinstance(tot.structure_events, str):
-        text += f" Note: bank {tot.structure_events} - the plan was built on the pre-event base."
+        text += f" Plan base predates a structure change ({tot.structure_events})."
     return text
 
 
@@ -402,9 +402,9 @@ def write_memo(plan, bridge, acc, comm, banks, info) -> str | None:
         "Var ($M)": lambda d: (d.variance / 1e3).map(lambda v: f"{v:+,.0f}"),
         "Var %": lambda d: d.variance_pct.map(lambda v: f"{v:+.1%}"),
         "F/U": lambda d: d.fav_unfav,
-        "Material": lambda d: np.where(d.is_material, "yes", ""),
+        "Over threshold": lambda d: np.where(d.is_material, "yes", ""),
         "Merger/reorg": lambda d: np.where(d.is_inorganic, "yes", ""),
-    })[["Bank", "Plan ($B)", "Actual ($B)", "Var ($M)", "Var %", "F/U", "Material", "Merger/reorg"]]
+    })[["Bank", "Plan ($B)", "Actual ($B)", "Var ($M)", "Var %", "F/U", "Over threshold", "Merger/reorg"]]
 
     n_mat = int(tot.is_material.sum())
     agg_plan, agg_act = tot.driver_plan.sum(), tot.actual.sum()
@@ -414,10 +414,9 @@ def write_memo(plan, bridge, acc, comm, banks, info) -> str | None:
 
     acc_tbl = pd.DataFrame({
         "Method": list(METHODS.values()),
-        "Backtest $-weighted error": [f"{org_tot.loc[m, 'wape_pct']:.1f}%" for m in METHODS.values()],
-        "Backtest avg % error": [f"{org_tot.loc[m, 'mape_pct']:.1f}%" for m in METHODS.values()],
-        "Backtest within ±5%": [f"{org_tot.loc[m, 'within_5pct_share']:.0f}%" for m in METHODS.values()],
-        f"{hq} $-weighted error": [f"{hold_tot.loc[m, 'wape_pct']:.1f}%" for m in METHODS.values()],
+        "Backtest error": [f"{org_tot.loc[m, 'wape_pct']:.1f}%" for m in METHODS.values()],
+        "Within ±5%": [f"{org_tot.loc[m, 'within_5pct_share']:.0f}%" for m in METHODS.values()],
+        f"{hq} error": [f"{hold_tot.loc[m, 'wape_pct']:.1f}%" for m in METHODS.values()],
     })
     line_tbl = org[org.method == METHODS["driver_plan"]][["line_name", "wape_pct"]].merge(
         org[org.method == METHODS["run_rate"]][["line_name", "wape_pct"]], on="line_name",
@@ -428,78 +427,85 @@ def write_memo(plan, bridge, acc, comm, banks, info) -> str | None:
                          )[["Line", "Plan", "Run-rate"]]
 
     n_bt = int(org_tot.loc[METHODS["driver_plan"], "bank_quarters"])
-    checks = "\n".join(f"- {name}: {ok} / {n} banks pass" for name, ok, n in info["holdout_checks"])
+    checks = "\n".join(f"- {name}: {ok} of {n} banks" for name, ok, n in info["holdout_checks"])
     if info["negative_lines"]:
         names = banks.set_index("cert")["short_name"]
         neg = ", ".join(f"{names[c]} {LINE_NAME[l].lower()}" for c, l in info["negative_lines"])
-        checks += (f"\n- Negative single-quarter expense lines (amounts reclassified between lines "
-                   f"within the year; total still ties): {neg}")
+        checks += f"\n- Negative quarterly line, reclassified within the year (total still ties): {neg}"
     if info["amended_banks"]:
         amended = ", ".join(banks.set_index("cert").loc[info["amended_banks"], "short_name"])
-        checks += f"\n- Amended base-quarter filings (Q{base_q[-1]} restated after the snapshot): {amended}"
+        checks += f"\n- {base_q} filing amended after the snapshot: {amended}"
+
+    comp_h = h[h.line_code == "COMP"]
+    n_comp_under = int((comp_h.variance < 0).sum())
+    # The line with the largest net variance in the direction of the total, and its top two banks
+    gap = agg_act - agg_plan
+    by_line = h[h.line_code != "TOTAL"].groupby("line_code")["variance"].sum()
+    lead_line = (by_line * np.sign(gap)).idxmax()
+    lead_banks = (h[h.line_code == lead_line].merge(banks, on="cert")
+                  .assign(v=lambda d: d.variance * np.sign(gap))
+                  .sort_values("v", ascending=False).head(2))
+    lead_txt = " and ".join(f"{r.short_name} ({over_under(r.variance)})" for r in lead_banks.itertuples())
+    word = "overrun" if gap > 0 else "shortfall"
+    share = by_line[lead_line] / gap if gap else 0
+    pr, rr = METHODS["driver_plan"], METHODS["run_rate"]
 
     out = [
-        f"# {hq} Noninterest Expense - Plan vs. Actual",
+        f"# {hq} Noninterest Expense: Plan vs. Actual",
         "",
-        f"**Plan built from:** Call Report data through {base_q} only &nbsp;|&nbsp; "
-        f"**Actuals:** FDIC {hq} filings, pulled separately after the plan &nbsp;|&nbsp; "
-        f"**Banks:** {len(tot)} largest U.S. banks (bank-level charters, not holding companies)",
+        f"{len(tot)} largest U.S. banks, bank charters only. The plan uses filings through {base_q}; "
+        f"actuals are the {hq} filings.",
         "",
         "## Summary",
-        f"- Aggregate expense {fmt_money(agg_act, False)} vs plan {fmt_money(agg_plan, False)} "
-        f"({(agg_act / agg_plan - 1):+.1%}). {n_mat} of {len(tot)} banks breached the materiality "
-        f"threshold (|variance| >= {FPA_VARIANCE_PCT_THRESHOLD:.0%} and >= "
-        f"{fmt_money(FPA_VARIANCE_AMOUNT_THRESHOLD_K, False)}).",
-        f"- Over {n_bt} organic bank-quarters of rolling one-quarter-ahead backtest, the plan misses "
-        f"total expense by {org_tot.loc[METHODS['driver_plan'], 'wape_pct']:.1f}% of dollars spent, vs "
-        f"{org_tot.loc[METHODS['run_rate'], 'wape_pct']:.1f}% for repeating last quarter and "
-        f"{org_tot.loc[METHODS['seasonal_naive'], 'wape_pct']:.1f}% for the same quarter last year. "
-        f"In {hq}: {hold_tot.loc[METHODS['driver_plan'], 'wape_pct']:.1f}% vs "
-        f"{hold_tot.loc[METHODS['run_rate'], 'wape_pct']:.1f}% and "
-        f"{hold_tot.loc[METHODS['seasonal_naive'], 'wape_pct']:.1f}% (organic banks). One quarter is "
-        f"a small sample; the backtest is the better guide to which method to trust.",
+        f"- Total expense was {fmt_money(agg_act, False)}, {over_under(agg_act - agg_plan)} plan "
+        f"({abs(agg_act / agg_plan - 1):.1%}). {n_mat} of {len(tot)} banks are outside the "
+        f"{FPA_VARIANCE_PCT_THRESHOLD:.0%} / {fmt_money(FPA_VARIANCE_AMOUNT_THRESHOLD_K, False)} threshold.",
+        f"- {LINE_NAME[lead_line]} accounts for {fmt_money(by_line[lead_line], False)} of the "
+        f"{fmt_money(gap, False)} {word}{' (more than all of it)' if share > 1 else ''}, led by {lead_txt}. "
+        f"Salaries & benefits came in under plan at {n_comp_under} of {len(tot)} banks.",
+        f"- Backtest, {n_bt} bank-quarters: the plan is off by {org_tot.loc[pr, 'wape_pct']:.1f}% of "
+        f"expense, against {org_tot.loc[rr, 'wape_pct']:.1f}% for last quarter's run rate. "
+        f"{hq}: {hold_tot.loc[pr, 'wape_pct']:.1f}% vs {hold_tot.loc[rr, 'wape_pct']:.1f}%.",
         "",
-        "## Bank by bank (U = over plan, F = under plan)",
+        "## Results by bank",
         md_table(table),
+        "",
+        "U = over plan, F = under plan.",
         "",
         "## Largest variances",
     ]
     out += [f"- **{r.short_name}**: {r.commentary}" for r in top.itertuples()] \
-        or ["- None above the materiality threshold."]
+        or ["- No bank is outside the threshold."]
     out += [
         "",
-        "## How good is the plan?",
+        "## Plan accuracy",
         md_table(acc_tbl),
         "",
-        "$-weighted error = total dollars missed / total dollars spent. Avg % error weights every "
-        "bank equally, so small, volatile charters (GS, MS, SCHW bank subsidiaries) dominate it.",
+        f"Error is dollars missed over dollars spent, excluding merger and reorganization quarters. "
+        f"{hq} is a single quarter, so the backtest carries more weight.",
         "",
-        "$-weighted error by expense line (rolling backtest, organic quarters):",
+        "Accuracy by expense line (backtest):",
         "",
         md_table(line_tbl),
         "",
-        "## Method",
-        "- **Salaries & benefits** = planned average FTE x planned comp per FTE. FTE grows from the base "
-        "quarter at the median QoQ rate of the last four quarters; comp per FTE is the base-quarter rate "
-        "times the bank's median seasonal step into that quarter in prior years (e.g. Q4 incentive "
-        "true-ups, Q1 payroll taxes and stock awards).",
-        "- **Premises** = base-quarter run rate x median seasonal step. **Amortization, all other "
-        "expense** = median of the last three quarters, so a single one-off (goodwill impairment, FDIC "
-        "special assessment, litigation charge) does not become next quarter's plan.",
-        f"- The rule for each line was picked on the rolling backtest; {hq} was not used to choose it."
-        "- **Compensation variance** is split into a headcount (volume) and a comp-per-FTE (rate) effect; "
-        "the two add up to the total exactly.",
+        "## Approach",
+        "- Salaries & benefits: average FTE x comp per FTE. FTE grows at the median QoQ rate of the "
+        "last four quarters. Comp per FTE is last quarter's rate times the bank's median seasonal "
+        "change into the quarter (Q1 payroll taxes and stock awards, Q4 incentive true-ups).",
+        "- Premises & equipment: last quarter x median seasonal change.",
+        "- Amortization & impairment, other expense: median of the last three quarters, so a "
+        "one-time charge does not carry into the next plan.",
+        f"- Line rules were set on the backtest; {hq} was not used.",
+        "- Compensation variance = headcount effect + rate effect.",
         "",
-        "## Data checks on the holdout pull",
+        f"## Data checks ({hq})",
         checks,
         "",
         "## Limitations",
-        "- Public data: this is a plan rebuilt from filings, not a bank's internal budget. Bank-level "
-        "charters exclude holding-company and non-bank subsidiaries (e.g. most of GS and MS).",
-        "- Call Report expense lines are coarse; \"all other expense\" mixes technology, marketing, "
-        "legal and FDIC assessments, so its drivers cannot be separated here.",
-        "- One-off items (goodwill impairment, special assessments, litigation) are not forecastable "
-        "from run rates; they show up as variances and should be explained, not planned.",
+        "- The plan is rebuilt from public filings, not taken from an internal budget.",
+        "- Bank charters only. Most of GS and MS expense sits outside the bank.",
+        "- Other expense covers technology, marketing, legal and FDIC assessments and cannot be split "
+        "further from the Call Report.",
     ]
     MEMO_DIR.mkdir(parents=True, exist_ok=True)
     path = MEMO_DIR / f"{hq}_expense_variance_pack.md"

@@ -11,9 +11,9 @@ scope,line_code,line_name,method,bank_quarters,wape_pct,mape_pct,median_ape_pct,
 "Rolling backtest, organic quarters",AMORT,Amortization & impairment,Driver-based plan,501,38.856039549767374,24.29746387536741,6.130268199233716,43.712574850299404
 "Rolling backtest, organic quarters",AMORT,Amortization & impairment,Run-rate (last quarter),501,61.10565894424398,64.73624455914963,3.5211267605633805,57.884231536926144
 "Rolling backtest, organic quarters",AMORT,Amortization & impairment,Same quarter last year,501,78.60664077974059,60.250701185684996,16.0,19.36127744510978
-"Rolling backtest, organic quarters",OTHER,All other expense,Driver-based plan,593,11.564954215902375,11.657207948401506,7.123764692928125,37.09949409780776
-"Rolling backtest, organic quarters",OTHER,All other expense,Run-rate (last quarter),593,13.305953216207495,13.453994966128619,7.296137339055794,36.25632377740304
-"Rolling backtest, organic quarters",OTHER,All other expense,Same quarter last year,593,15.447296544641748,16.7491706303732,10.882700376108298,27.318718381112983
+"Rolling backtest, organic quarters",OTHER,Other expense,Driver-based plan,593,11.564954215902375,11.657207948401506,7.123764692928125,37.09949409780776
+"Rolling backtest, organic quarters",OTHER,Other expense,Run-rate (last quarter),593,13.305953216207495,13.453994966128619,7.296137339055794,36.25632377740304
+"Rolling backtest, organic quarters",OTHER,Other expense,Same quarter last year,593,15.447296544641748,16.7491706303732,10.882700376108298,27.318718381112983
 "Rolling backtest, merger / reorg quarters",TOTAL,Noninterest expense,Driver-based plan,66,8.202104300176606,11.451746318323472,4.443842922212558,51.515151515151516
 "Rolling backtest, merger / reorg quarters",TOTAL,Noninterest expense,Run-rate (last quarter),66,9.25530364403201,12.162504782955756,5.198166737061305,48.484848484848484
 "Rolling backtest, merger / reorg quarters",TOTAL,Noninterest expense,Same quarter last year,66,14.216649217124495,21.58924471692761,14.709640026893089,28.78787878787879
@@ -26,9 +26,9 @@ scope,line_code,line_name,method,bank_quarters,wape_pct,mape_pct,median_ape_pct,
 "Rolling backtest, merger / reorg quarters",AMORT,Amortization & impairment,Driver-based plan,64,60.79700562850421,43.55795508260364,49.66257668711657,25.0
 "Rolling backtest, merger / reorg quarters",AMORT,Amortization & impairment,Run-rate (last quarter),64,48.66688070582132,35.31469940563411,24.72611082132332,34.375
 "Rolling backtest, merger / reorg quarters",AMORT,Amortization & impairment,Same quarter last year,64,63.627189744501344,48.547062724761204,51.15668047394277,17.1875
-"Rolling backtest, merger / reorg quarters",OTHER,All other expense,Driver-based plan,66,14.37630196853174,18.23501464367103,10.60641142731593,27.27272727272727
-"Rolling backtest, merger / reorg quarters",OTHER,All other expense,Run-rate (last quarter),66,16.44087053477703,17.616025343760008,7.899869162463796,24.242424242424242
-"Rolling backtest, merger / reorg quarters",OTHER,All other expense,Same quarter last year,66,20.89769804711242,28.535687104982273,20.715508183363934,15.151515151515152
+"Rolling backtest, merger / reorg quarters",OTHER,Other expense,Driver-based plan,66,14.37630196853174,18.23501464367103,10.60641142731593,27.27272727272727
+"Rolling backtest, merger / reorg quarters",OTHER,Other expense,Run-rate (last quarter),66,16.44087053477703,17.616025343760008,7.899869162463796,24.242424242424242
+"Rolling backtest, merger / reorg quarters",OTHER,Other expense,Same quarter last year,66,20.89769804711242,28.535687104982273,20.715508183363934,15.151515151515152
 "Holdout quarter, organic",TOTAL,Noninterest expense,Driver-based plan,16,5.08955573299046,4.033466091353775,4.059646026887452,75.0
 "Holdout quarter, organic",TOTAL,Noninterest expense,Run-rate (last quarter),16,4.930056205898302,10.062565628334387,2.3962925022247052,75.0
 "Holdout quarter, organic",TOTAL,Noninterest expense,Same quarter last year,16,11.22645391884435,12.458210661578153,7.404078971875583,31.25
@@ -41,9 +41,9 @@ scope,line_code,line_name,method,bank_quarters,wape_pct,mape_pct,median_ape_pct,
 "Holdout quarter, organic",AMORT,Amortization & impairment,Driver-based plan,13,62.2804486213164,14.401564603680313,4.017954416699351,53.84615384615385
 "Holdout quarter, organic",AMORT,Amortization & impairment,Run-rate (last quarter),13,62.19680589892238,37.1917626535063,5.263157894736842,46.15384615384615
 "Holdout quarter, organic",AMORT,Amortization & impairment,Same quarter last year,13,64.69036687369173,66.73485267333648,11.370220162224797,15.384615384615385
-"Holdout quarter, organic",OTHER,All other expense,Driver-based plan,15,11.081644439241117,8.006073300032407,6.593406593406594,46.666666666666664
-"Holdout quarter, organic",OTHER,All other expense,Run-rate (last quarter),15,6.761644700072896,5.827932028333515,4.130162703379224,66.66666666666666
-"Holdout quarter, organic",OTHER,All other expense,Same quarter last year,15,17.729295005300973,17.40703242943991,14.91862567811935,33.33333333333333
+"Holdout quarter, organic",OTHER,Other expense,Driver-based plan,15,11.081644439241117,8.006073300032407,6.593406593406594,46.666666666666664
+"Holdout quarter, organic",OTHER,Other expense,Run-rate (last quarter),15,6.761644700072896,5.827932028333515,4.130162703379224,66.66666666666666
+"Holdout quarter, organic",OTHER,Other expense,Same quarter last year,15,17.729295005300973,17.40703242943991,14.91862567811935,33.33333333333333
 "Holdout quarter, all banks",TOTAL,Noninterest expense,Driver-based plan,20,4.167392538258393,3.61927069570634,3.3110514122695682,75.0
 "Holdout quarter, all banks",TOTAL,Noninterest expense,Run-rate (last quarter),20,4.559666489699693,9.096529494436862,2.2688536340413474,75.0
 "Holdout quarter, all banks",TOTAL,Noninterest expense,Same quarter last year,20,10.443712189079516,12.821767993711747,7.299703826218261,30.0
@@ -56,6 +56,6 @@ scope,line_code,line_name,method,bank_quarters,wape_pct,mape_pct,median_ape_pct,
 "Holdout quarter, all banks",AMORT,Amortization & impairment,Driver-based plan,17,60.11625583707598,21.52300324110808,7.6923076923076925,41.17647058823529
 "Holdout quarter, all banks",AMORT,Amortization & impairment,Run-rate (last quarter),17,58.69044168689028,33.574105222606896,5.263157894736842,47.05882352941176
 "Holdout quarter, all banks",AMORT,Amortization & impairment,Same quarter last year,17,63.61419741143005,62.95022535727172,16.666666666666664,11.76470588235294
-"Holdout quarter, all banks",OTHER,All other expense,Driver-based plan,19,10.285754432341234,8.287149761397515,6.593406593406594,36.84210526315789
-"Holdout quarter, all banks",OTHER,All other expense,Run-rate (last quarter),19,7.078145218500244,6.820219936173666,4.968944099378882,52.63157894736842
-"Holdout quarter, all banks",OTHER,All other expense,Same quarter last year,19,16.52869488206885,17.517727110565993,13.736263736263737,31.57894736842105
+"Holdout quarter, all banks",OTHER,Other expense,Driver-based plan,19,10.285754432341234,8.287149761397515,6.593406593406594,36.84210526315789
+"Holdout quarter, all banks",OTHER,Other expense,Run-rate (last quarter),19,7.078145218500244,6.820219936173666,4.968944099378882,52.63157894736842
+"Holdout quarter, all banks",OTHER,Other expense,Same quarter last year,19,16.52869488206885,17.517727110565993,13.736263736263737,31.57894736842105

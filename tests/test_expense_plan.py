@@ -97,15 +97,14 @@ def lines(total_var, other_var, comp_var, material=True, events=None):
 
 def test_commentary_names_driver_offset_and_asks_for_10q():
     text = bank_commentary(lines(1_000_000, 1_500_000, -400_000), None)
-    assert "+$1.0B (+10.0%), unfavorable" in text
-    assert "Driven by all other expense +$1.5B U" in text
-    assert "partly offset by salaries & benefits -$400M F" in text
+    assert text.startswith("Expense $11.0B vs plan $10.0B, $1.0B over (10.0%).")
+    assert "Mainly other expense $1.5B over; salaries & benefits $400M under." in text
     assert "10-Q" in text
 
 
 def test_commentary_within_tolerance_and_merger_note():
     text = bank_commentary(lines(-20_000, -5_000, -15_000, material=False,
                                  events="merged FirstBank on 2026-06-18"), None)
-    assert "within tolerance" in text
+    assert "$20M under (0.2%), within threshold." in text
     assert "10-Q" not in text
-    assert "plan was built on the pre-event base" in text
+    assert text.endswith("Plan base predates a structure change (merged FirstBank on 2026-06-18).")
